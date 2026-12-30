@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wind down</title>
+
+  <meta name="description" content="Essential 4-step night shutdown routine.">
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wind down">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #EAECEF;
+      --text: #111214;
+      --quiet: #5B6068;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --on-key-quiet: rgb(255 255 255 / .74);
+      --on-key-fill: rgb(255 255 255 / .14);
+      --done: #15803D;
+      --done-bg: #E8F5ED;
+      --done-text: #3F5246;
+      --line: #CBD0D8;
+      --line-done: #15803D;
+      --sheet-shadow: 0 12px 36px rgb(0 0 0 / .16);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgb(255 255 255 / .08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --on-key-quiet: rgb(17 18 20 / .68);
+        --on-key-fill: rgb(17 18 20 / .10);
+        --done: #4ADE80;
+        --done-bg: rgb(34 197 94 / .14);
+        --done-text: #A8C4B2;
+        --line: rgb(255 255 255 / .18);
+        --line-done: #4ADE80;
+        --sheet-shadow: 0 12px 36px rgb(0 0 0 / .5);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: auto;
+      background: var(--ground);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body { overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      height: auto;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 12px calc(32px + env(safe-area-inset-bottom));
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: calc(8px + env(safe-area-inset-top)) 4px 8px;
+      gap: 12px;
+    }
+
+    .title-group { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); }
+    .progress-text { font-size: 14px; font-weight: 600; color: var(--quiet); }
+    .progress-text.complete { color: var(--done); }
+
+    .reset-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--quiet);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:active { transform: scale(.95); background: var(--fill); }
+    .reset-btn:disabled { opacity: .35; cursor: default; }
+
+    .glyph {
+      width: 20px; height: 20px;
+      fill: none; stroke: currentColor; stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+
+    .flow { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; padding: 2px 0 8px; }
+
+    .step {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      flex: 1 0 112px;
+      min-height: 98px;
+      border-radius: 24px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .step:active { transform: scale(.975); }
+    .step[data-state="next"] { background: var(--key); color: var(--on-key); }
+    .step[data-state="done"] { background: var(--done-bg); color: var(--done-text); }
+
+    .num {
+      width: 32px; height: 32px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 16px; font-weight: 700; background: var(--fill); color: var(--quiet);
+    }
+    .step[data-state="next"] .num { background: var(--on-key-fill); color: var(--on-key); }
+    .step[data-state="done"] .num { background: var(--done); color: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { .step[data-state="done"] .num { color: #082012; } }
+
+    .icon-box {
+      width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: currentColor; opacity: .92;
+    }
+    .icon-box svg {
+      width: 30px; height: 30px; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .step[data-state="done"] .icon-box { opacity: .58; transform: scale(.94); }
+
+    .copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .label { font-size: clamp(20px, 5.2vw, 24px); font-weight: 700; line-height: 1.18; letter-spacing: -0.02em; }
+    .cue { font-size: 14px; font-weight: 500; line-height: 1.3; color: var(--quiet); }
+    .step[data-state="next"] .cue { color: var(--on-key-quiet); }
+    .step[data-state="done"] .label { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+    .step[data-state="done"] .cue { color: var(--done-text); opacity: .72; }
+
+    .status {
+      width: 32px; height: 32px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 2px solid var(--faint); color: transparent;
+    }
+    .step[data-state="next"] .status { border-color: var(--on-key-quiet); }
+    .step[data-state="done"] .status { background: var(--done); border-color: var(--done); color: #FFFFFF; animation: pop 180ms ease-out; }
+    @media (prefers-color-scheme: dark) { .step[data-state="done"] .status { color: #082012; } }
+    .status .glyph { width: 18px; height: 18px; stroke-width: 2.8; }
+
+    @keyframes pop { 0% { transform: scale(.72); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .connector {
+      height: 22px; flex-shrink: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; color: var(--line); position: relative;
+    }
+    .connector::before { content: ""; position: absolute; top: 0; bottom: 7px; width: 2px; background: currentColor; border-radius: 1px; }
+    .connector .glyph { width: 16px; height: 16px; margin-top: 7px; stroke-width: 2.4; }
+    .connector.done { color: var(--line-done); }
+
+    .done-bar {
+      display: none; margin-top: 12px; padding: 14px 16px; border-radius: 18px;
+      background: var(--key); color: var(--on-key); align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .done-bar.show { display: flex; animation: rise 180ms ease-out; }
+    .done-msg { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .done-action {
+      appearance: none; border: 0; background: var(--on-key); color: var(--key);
+      min-height: 44px; padding: 0 16px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px); background: var(--key); color: var(--on-key); box-shadow: var(--sheet-shadow);
+      padding: 8px 10px 8px 16px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 160ms ease-out, transform 160ms ease-out; z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast-undo {
+      appearance: none; border: 0; background: var(--on-key-fill); color: var(--on-key);
+      min-height: 32px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+      <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></symbol>
+      <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></symbol>
+      <symbol id="icon-shower" viewBox="0 0 24 24"><path d="M4 11h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3Z"></path><path d="M7 11V6a2 2 0 0 1 2-2h1"></path><path d="M7 19l-1 2M17 19l1 2"></path></symbol>
+      <symbol id="icon-sofa" viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path><path d="M3 11h2a2 2 0 0 1 2 2v1h10v-1a2 2 0 0 1 2-2h2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Z"></path></symbol>
+      <symbol id="icon-bag" viewBox="0 0 24 24"><path d="M8 7a4 4 0 0 1 8 0"></path><rect x="5" y="7" width="14" height="13" rx="4"></rect><path d="M9 12h6"></path></symbol>
+      <symbol id="icon-bed" viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-3a2 2 0 0 0-2-2h-7v5"></path><circle cx="7.5" cy="11" r="1.8"></circle></symbol>
+    </defs>
+  </svg>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Wind down</h1>
+        <span class="progress-text" id="progressText">0 / 4</span>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn" aria-label="Reset all steps" disabled>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        <span>Reset</span>
+      </button>
+    </header>
+
+    <section class="flow" id="flow" aria-label="Wind down flowchart">
+      <button type="button" class="step" data-step="1" data-state="next" aria-pressed="false">
+        <span class="num">1</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-shower"></use></svg></span>
+        <span class="copy">
+          <span class="label">Shower</span>
+          <span class="cue">Just turn the water on</span>
+        </span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <div class="connector" data-after="1" aria-hidden="true"><svg class="glyph"><use href="#glyph-chevron-down"></use></svg></div>
+
+      <button type="button" class="step" data-step="2" data-state="todo" aria-pressed="false">
+        <span class="num">2</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sofa"></use></svg></span>
+        <span class="copy">
+          <span class="label">Free time</span>
+          <span class="cue">Zero guilt — resting counts</span>
+        </span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <div class="connector" data-after="2" aria-hidden="true"><svg class="glyph"><use href="#glyph-chevron-down"></use></svg></div>
+
+      <button type="button" class="step" data-step="3" data-state="todo" aria-pressed="false">
+        <span class="num">3</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bag"></use></svg></span>
+        <span class="copy">
+          <span class="label">Pack clothes &amp; bag</span>
+          <span class="cue">Just put them near the door</span>
+        </span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <div class="connector" data-after="3" aria-hidden="true"><svg class="glyph"><use href="#glyph-chevron-down"></use></svg></div>
+
+      <button type="button" class="step" data-step="4" data-state="todo" aria-pressed="false">
+        <span class="num">4</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bed"></use></svg></span>
+        <span class="copy">
+          <span class="label">Get ready for bed</span>
+          <span class="cue">Brush teeth, dim lights, charge phone</span>
+        </span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+    </section>
+
+    <div class="done-bar" id="doneBar" role="status" aria-live="polite">
+      <span class="done-msg">Goodnight — you showed up today</span>
+      <button type="button" class="done-action" id="startOverBtn">Start over</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span>All cleared</span>
+    <button type="button" class="toast-undo" id="undoBtn">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STEPS = ["1", "2", "3", "4"];
+      const keyFor = (id) => "wind_down_" + id;
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      let currentDay = todayKey();
+      const done = {};
+      function loadState() {
+        currentDay = todayKey();
+        for (const id of STEPS) done[id] = safeGet(keyFor(id)) === currentDay;
+      }
+
+      const buttons = Array.from(document.querySelectorAll(".step"));
+      const connectors = Array.from(document.querySelectorAll(".connector"));
+      const progressText = document.getElementById("progressText");
+      const resetBtn = document.getElementById("resetBtn");
+      const doneBar = document.getElementById("doneBar");
+      const startOverBtn = document.getElementById("startOverBtn");
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("undoBtn");
+      let lastSnapshot = null;
+      let toastTimer = null;
+
+      function render() {
+        let count = 0, firstUndone = null;
+        for (const id of STEPS) { if (done[id]) count++; else if (firstUndone === null) firstUndone = id; }
+        for (const btn of buttons) {
+          const id = btn.dataset.step;
+          btn.dataset.state = done[id] ? "done" : (id === firstUndone ? "next" : "todo");
+          btn.setAttribute("aria-pressed", done[id] ? "true" : "false");
+        }
+        for (const conn of connectors) conn.classList.toggle("done", Boolean(done[conn.dataset.after]));
+        if (count === STEPS.length) {
+          progressText.textContent = "Done"; progressText.classList.add("complete"); doneBar.classList.add("show");
+        } else {
+          progressText.textContent = count + " / " + STEPS.length; progressText.classList.remove("complete"); doneBar.classList.remove("show");
+        }
+        resetBtn.disabled = count === 0;
+      }
+
+      function hideToast() { toast.classList.remove("show"); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } }
+      function toggleStep(id) {
+        hideToast(); done[id] = !done[id];
+        if (done[id]) safeSet(keyFor(id), todayKey()); else safeRemove(keyFor(id));
+        render();
+      }
+      function resetAll() {
+        if (!STEPS.some((id) => done[id])) return;
+        lastSnapshot = {};
+        for (const id of STEPS) { lastSnapshot[id] = done[id]; done[id] = false; safeRemove(keyFor(id)); }
+        render(); hideToast(); toast.classList.add("show"); toastTimer = setTimeout(hideToast, 4000);
+      }
+      function undoReset() {
+        if (!lastSnapshot) return;
+        const today = todayKey();
+        for (const id of STEPS) {
+          done[id] = Boolean(lastSnapshot[id]);
+          if (done[id]) safeSet(keyFor(id), today); else safeRemove(keyFor(id));
+        }
+        lastSnapshot = null; hideToast(); render();
+      }
+
+      for (const btn of buttons) btn.addEventListener("click", () => toggleStep(btn.dataset.step));
+      resetBtn.addEventListener("click", resetAll);
+      startOverBtn.addEventListener("click", resetAll);
+      undoBtn.addEventListener("click", undoReset);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && todayKey() !== currentDay) { loadState(); render(); }
+      });
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}); });
+      }
+      loadState(); render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pick ONE</title>
+
+  <meta name="description" content="Pinned nursing study anchor + 1 zero-guilt optional pick per day.">
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Pick ONE">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #EAECEF;
+      --text: #111214;
+      --quiet: #5B6068;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --on-key-quiet: rgb(255 255 255 / .74);
+      --on-key-fill: rgb(255 255 255 / .14);
+      --done: #15803D;
+      --done-bg: #E8F5ED;
+      --done-text: #3F5246;
+      --accent-soft: #EEF2FF;
+      --accent-text: #3730A3;
+      --line: #DFE3E8;
+      --sheet-shadow: 0 12px 36px rgb(0 0 0 / .16);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgb(255 255 255 / .08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --on-key-quiet: rgb(17 18 20 / .68);
+        --on-key-fill: rgb(17 18 20 / .10);
+        --done: #4ADE80;
+        --done-bg: rgb(34 197 94 / .14);
+        --done-text: #A8C4B2;
+        --accent-soft: rgb(99 102 241 / .2);
+        --accent-text: #C7D2FE;
+        --line: rgb(255 255 255 / .12);
+        --sheet-shadow: 0 12px 36px rgb(0 0 0 / .5);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%; height: auto;
+      background: var(--ground); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+    }
+    body { overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+
+    .shell {
+      display: flex; flex-direction: column; min-height: 100dvh; height: auto;
+      width: 100%; max-width: 560px; margin: 0 auto;
+      padding: 0 12px calc(36px + env(safe-area-inset-bottom)); min-width: 0;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 10; background: var(--ground);
+      display: flex; align-items: center; justify-content: space-between;
+      min-height: 44px; padding: calc(8px + env(safe-area-inset-top)) 4px 8px; gap: 10px;
+    }
+    .title-group { display: flex; align-items: baseline; gap: 9px; min-width: 0; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
+    .progress-text { font-size: 13px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+    .progress-text.complete { color: var(--done); }
+
+    .reset-btn {
+      appearance: none; border: 0; background: transparent; color: var(--quiet);
+      min-height: 44px; min-width: 44px; padding: 0 10px; border-radius: 12px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+    }
+    .reset-btn:active { transform: scale(.95); background: var(--fill); }
+    .reset-btn:disabled { opacity: .35; cursor: default; }
+
+    .glyph {
+      width: 19px; height: 19px; fill: none; stroke: currentColor;
+      stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+    }
+
+    .sec-label { font-size: 13px; font-weight: 700; color: var(--quiet); padding: 0 4px; margin: 2px 0 7px; }
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 16px 2px 10px;
+      color: var(--quiet); font-size: 13px; font-weight: 700;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+    .icon-box {
+      width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: currentColor; opacity: .92;
+    }
+    .icon-box svg {
+      width: 27px; height: 27px; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .anchor {
+      appearance: none; border: 0; margin: 0; width: 100%; min-height: 92px;
+      border-radius: 24px; padding: 16px 18px; display: flex; align-items: center; gap: 13px;
+      text-align: left; font-family: inherit; cursor: pointer; background: var(--key); color: var(--on-key);
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .anchor:active { transform: scale(.975); }
+    .anchor[data-done="true"] { background: var(--done-bg); color: var(--done-text); }
+    .anchor .label { font-size: clamp(18px, 4.7vw, 21px); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+    .anchor .cue { font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--on-key-quiet); }
+    .anchor[data-done="true"] .label { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+    .anchor[data-done="true"] .cue { color: var(--done-text); opacity: .72; }
+    .anchor[data-done="true"] .icon-box { opacity: .58; transform: scale(.94); }
+    .anchor .status { border-color: var(--on-key-quiet); width: 30px; height: 30px; }
+    .anchor[data-done="true"] .status { background: var(--done); border-color: var(--done); color: #FFFFFF; animation: pop 180ms ease-out; }
+    @media (prefers-color-scheme: dark) { .anchor[data-done="true"] .status { color: #082012; } }
+
+    .pick-btn {
+      appearance: none; border: 0; width: 100%; min-height: 50px; border-radius: 16px;
+      background: var(--fill); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-bottom: 12px;
+    }
+    .pick-btn:active { transform: scale(.98); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab {
+      appearance: none; border: 0; flex: 1; min-height: 44px; border-radius: 14px;
+      background: var(--fill); color: var(--quiet); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .tab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgb(0 0 0 / .08); }
+    @media (prefers-color-scheme: dark) { .tab[aria-selected="true"] { box-shadow: 0 2px 8px rgb(0 0 0 / .35); } }
+
+    .picked-card {
+      display: none; margin-bottom: 14px; border-radius: 22px; padding: 16px 18px;
+      background: var(--accent-soft); color: var(--accent-text); flex-direction: column; gap: 10px;
+      animation: rise 180ms ease-out;
+    }
+    .picked-card.show { display: flex; }
+    .picked-top { display: flex; align-items: center; gap: 12px; }
+    .picked-title { font-size: 18px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; line-height: 1.2; }
+    .picked-cue { font-size: 14px; font-weight: 600; color: var(--accent-text); margin-top: 2px; }
+    .picked-actions { display: flex; gap: 8px; }
+    .picked-do {
+      appearance: none; border: 0; flex: 1; min-height: 44px; border-radius: 13px;
+      background: var(--key); color: var(--on-key); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .picked-reroll {
+      appearance: none; border: 0; min-height: 44px; padding: 0 14px; border-radius: 13px;
+      background: var(--card); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .menu-list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      appearance: none; border: 0; margin: 0; width: 100%; min-height: 76px;
+      border-radius: 20px; padding: 13px 16px; display: flex; align-items: center; gap: 13px;
+      text-align: left; font-family: inherit; cursor: pointer; background: var(--card); color: var(--text);
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .item:active { transform: scale(.975); }
+    .item[data-picked="true"]:not([data-done="true"]) { background: var(--key); color: var(--on-key); }
+    .item[data-done="true"] { background: var(--done-bg); color: var(--done-text); }
+    .item.hidden { display: none; }
+    .item[data-done="true"] .icon-box { opacity: .58; transform: scale(.94); }
+
+    .copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .label { font-size: clamp(16px, 4.3vw, 19px); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+    .cue { font-size: 13px; font-weight: 500; line-height: 1.28; color: var(--quiet); }
+    .item[data-picked="true"]:not([data-done="true"]) .cue { color: var(--on-key-quiet); }
+    .item[data-done="true"] .label { text-decoration: line-through; text-decoration-thickness: 2px; opacity: .85; }
+    .item[data-done="true"] .cue { color: var(--done-text); opacity: .72; }
+
+    .status {
+      width: 28px; height: 28px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      border: 2px solid var(--faint); color: transparent;
+    }
+    .item[data-picked="true"]:not([data-done="true"]) .status { border-color: var(--on-key-quiet); }
+    .item[data-done="true"] .status { background: var(--done); border-color: var(--done); color: #FFFFFF; animation: pop 180ms ease-out; }
+    @media (prefers-color-scheme: dark) { .item[data-done="true"] .status { color: #082012; } }
+    .status .glyph { width: 16px; height: 16px; stroke-width: 2.8; }
+
+    @keyframes pop { 0% { transform: scale(.72); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .win-bar {
+      display: none; margin-top: 14px; padding: 13px 16px; border-radius: 18px;
+      background: var(--done-bg); color: var(--done); font-size: 15px; font-weight: 700;
+      align-items: center; justify-content: center; text-align: center;
+    }
+    .win-bar.show { display: flex; animation: rise 180ms ease-out; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px); background: var(--key); color: var(--on-key); box-shadow: var(--sheet-shadow);
+      padding: 8px 10px 8px 16px; border-radius: 999px; display: flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 160ms ease-out, transform 160ms ease-out; z-index: 20;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast-undo {
+      appearance: none; border: 0; background: var(--on-key-fill); color: var(--on-key);
+      min-height: 32px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+      <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></symbol>
+      <symbol id="glyph-repeat" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"></polyline><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><polyline points="7 22 3 18 7 14"></polyline><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></symbol>
+      <symbol id="icon-med" viewBox="0 0 24 24"><path d="M6 4v5a6 6 0 0 0 12 0V4"></path><path d="M12 15v3a3 3 0 0 0 6 0v-2"></path><circle cx="18" cy="14" r="2"></circle></symbol>
+      <symbol id="icon-job" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></symbol>
+      <symbol id="icon-debate" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></symbol>
+      <symbol id="icon-finance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5s-2.5.7-2.5 2c0 2.5 5 1.5 5 4 0 1.3-1.2 2-2.5 2s-2-.5-2.5-1.5M12 6.5v11"></path></symbol>
+      <symbol id="icon-math" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"></path></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M2 6a4 4 0 0 1 4-1h4a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H2V6Z"></path><path d="M22 6a4 4 0 0 0-4-1h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h8V6Z"></path></symbol>
+      <symbol id="icon-note" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M9 8h6M9 12h6M9 16h4"></path></symbol>
+      <symbol id="icon-sew" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M6.5 9c3.5 1 7.5 1 11 0M6 14c4-1 8-1 12 0M11 4c0 5 1 10 2 16"></path></symbol>
+      <symbol id="icon-sing" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"></path><circle cx="6.5" cy="18" r="2.5"></circle><circle cx="16.5" cy="16" r="2.5"></circle></symbol>
+      <symbol id="icon-blog" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></symbol>
+      <symbol id="icon-spanish" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></symbol>
+    </defs>
+  </svg>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Pick ONE</h1>
+        <span class="progress-text" id="progressText">필수 0/1 · 픽원 0/1</span>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn" aria-label="Reset today" disabled>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        <span>Reset</span>
+      </button>
+    </header>
+
+    <div class="sec-label">고정 필수 · 2월까지 매일 5분이라도</div>
+    <button type="button" class="anchor" id="anchorNursing" data-id="nursing" data-done="false" aria-pressed="false">
+      <span class="icon-box" aria-hidden="true"><svg><use href="#icon-med"></use></svg></span>
+      <span class="copy">
+        <span class="label">간호학과 입시 준비</span>
+        <span class="cue">Open 1 note or 1 question only — 5 min counts</span>
+      </span>
+      <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+    </button>
+
+    <div class="divider">+ 픽원 1개 (0개도 OK)</div>
+
+    <button type="button" class="pick-btn" id="pickRandomBtn">
+      <svg class="glyph" aria-hidden="true"><use href="#glyph-repeat"></use></svg>
+      <span>Pick 1 for me (결정 맡기기)</span>
+    </button>
+
+    <div class="picked-card" id="pickedCard" role="status" aria-live="polite">
+      <div class="picked-top">
+        <span class="icon-box" aria-hidden="true"><svg><use id="pickedIconUse" href="#icon-job"></use></svg></span>
+        <div>
+          <div class="picked-title" id="pickedTitle"></div>
+          <div class="picked-cue" id="pickedCue"></div>
+        </div>
+      </div>
+      <div class="picked-actions">
+        <button type="button" class="picked-do" id="pickedDoneBtn">Did it (even 5 min!)</button>
+        <button type="button" class="picked-reroll" id="pickedRerollBtn">Another</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Menu category">
+      <button type="button" class="tab" role="tab" data-cat="priority" aria-selected="true">필요 우선 (6)</button>
+      <button type="button" class="tab" role="tab" data-cat="fun" aria-selected="false">취미 · 숨돌리기 (4)</button>
+    </div>
+
+    <section class="menu-list" id="menuList" aria-label="Optional menu">
+      <button type="button" class="item" data-id="job" data-cat="priority" data-icon="#icon-job" data-title="주말 알바 찾기" data-cue="Check 19:00 email — star 1 post max">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-job"></use></svg></span>
+        <span class="copy"><span class="label">주말 알바 찾기</span><span class="cue">Check 19:00 email — star 1 post max</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item" data-id="debate" data-cat="priority" data-icon="#icon-debate" data-title="BP Debate (과외 핵심)" data-cue="Watch 5 min or jot 1 argument only">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-debate"></use></svg></span>
+        <span class="copy"><span class="label">BP Debate (과외 핵심)</span><span class="cue">Watch 5 min or jot 1 argument only</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item" data-id="finance" data-cat="priority" data-icon="#icon-finance" data-title="개인금융 강의" data-cue="Play 5–10 min at 1.25x — stop anytime">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-finance"></use></svg></span>
+        <span class="copy"><span class="label">개인금융 강의</span><span class="cue">Play 5–10 min at 1.25x — stop anytime</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item" data-id="math" data-cat="priority" data-icon="#icon-math" data-title="중고등 수학 강의" data-cue="1 short concept clip only — no drills needed">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-math"></use></svg></span>
+        <span class="copy"><span class="label">중고등 수학 강의</span><span class="cue">1 short concept clip only — no drills needed</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item" data-id="phil" data-cat="priority" data-icon="#icon-book" data-title="서양철학 책 · 강의" data-cue="Read 3 pages or watch 5 min">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-book"></use></svg></span>
+        <span class="copy"><span class="label">서양철학 책 · 강의</span><span class="cue">Read 3 pages or watch 5 min</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item" data-id="planner" data-cat="priority" data-icon="#icon-note" data-title="플래너 · 잡생각 기록" data-cue="Write 3 messy lines — neatness banned">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-note"></use></svg></span>
+        <span class="copy"><span class="label">플래너 · 잡생각 기록</span><span class="cue">Write 3 messy lines — neatness banned</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item hidden" data-id="sew" data-cat="fun" data-icon="#icon-sew" data-title="손바느질 (강아지 옷 수선)" data-cue="Thread needle &amp; sew 1 seam only">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sew"></use></svg></span>
+        <span class="copy"><span class="label">손바느질 (강아지 옷 수선)</span><span class="cue">Thread needle &amp; sew 1 seam only</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item hidden" data-id="sing" data-cat="fun" data-icon="#icon-sing" data-title="노래 부르기 연습" data-cue="Just sing or hum 1 favorite song">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sing"></use></svg></span>
+        <span class="copy"><span class="label">노래 부르기 연습</span><span class="cue">Just sing or hum 1 favorite song</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item hidden" data-id="blog" data-cat="fun" data-icon="#icon-blog" data-title="블로그" data-cue="Type 1 ugly draft sentence">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-blog"></use></svg></span>
+        <span class="copy"><span class="label">블로그</span><span class="cue">Type 1 ugly draft sentence</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+
+      <button type="button" class="item hidden" data-id="spanish" data-cat="fun" data-icon="#icon-spanish" data-title="스페인어 공부" data-cue="1 tiny lesson or 3 words">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-spanish"></use></svg></span>
+        <span class="copy"><span class="label">스페인어 공부</span><span class="cue">1 tiny lesson or 3 words</span></span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+    </section>
+
+    <div class="win-bar" id="winBar" role="status" aria-live="polite"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span>All cleared</span>
+    <button type="button" class="toast-undo" id="undoBtn">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const anchor = document.getElementById("anchorNursing");
+      const items = Array.from(document.querySelectorAll(".item"));
+      const tabs = Array.from(document.querySelectorAll(".tab"));
+      const progressText = document.getElementById("progressText");
+      const resetBtn = document.getElementById("resetBtn");
+      const winBar = document.getElementById("winBar");
+      const pickRandomBtn = document.getElementById("pickRandomBtn");
+      const pickedCard = document.getElementById("pickedCard");
+      const pickedIconUse = document.getElementById("pickedIconUse");
+      const pickedTitle = document.getElementById("pickedTitle");
+      const pickedCue = document.getElementById("pickedCue");
+      const pickedDoneBtn = document.getElementById("pickedDoneBtn");
+      const pickedRerollBtn = document.getElementById("pickedRerollBtn");
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("undoBtn");
+
+      const OPT_IDS = items.map((el) => el.dataset.id);
+      const ALL_IDS = ["nursing", ...OPT_IDS];
+      const keyFor = (id) => "pick_one_" + id;
+
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      }
+      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      let currentDay = todayKey();
+      let activeCat = "priority";
+      let pickedId = null;
+      const done = {};
+      let lastSnapshot = null;
+      let toastTimer = null;
+
+      function loadState() {
+        currentDay = todayKey();
+        for (const id of ALL_IDS) done[id] = safeGet(keyFor(id)) === currentDay;
+      }
+
+      function render() {
+        const anchorDone = Boolean(done.nursing);
+        const optCount = OPT_IDS.filter((id) => done[id]).length;
+        const totalDone = (anchorDone ? 1 : 0) + optCount;
+
+        anchor.dataset.done = anchorDone ? "true" : "false";
+        anchor.setAttribute("aria-pressed", anchorDone ? "true" : "false");
+
+        for (const tab of tabs) tab.setAttribute("aria-selected", tab.dataset.cat === activeCat ? "true" : "false");
+        for (const el of items) {
+          const id = el.dataset.id;
+          el.classList.toggle("hidden", el.dataset.cat !== activeCat);
+          el.dataset.done = done[id] ? "true" : "false";
+          el.dataset.picked = id === pickedId ? "true" : "false";
+          el.setAttribute("aria-pressed", done[id] ? "true" : "false");
+        }
+
+        if (pickedId && !done[pickedId]) {
+          const p = items.find((el) => el.dataset.id === pickedId);
+          if (p) {
+            pickedIconUse.setAttribute("href", p.dataset.icon);
+            pickedTitle.textContent = p.dataset.title;
+            pickedCue.textContent = p.dataset.cue;
+            pickedCard.classList.add("show");
+          }
+        } else {
+          pickedCard.classList.remove("show");
+          if (pickedId && done[pickedId]) pickedId = null;
+        }
+
+        if (anchorDone && optCount >= 1) {
+          progressText.textContent = optCount === 1 ? "오늘 목표 완료!" : `완료 + 보너스 ${optCount - 1}`;
+          progressText.classList.add("complete");
+          winBar.textContent = "고정 필수(간호학과) + 픽원 완료! 오늘 정말 충분해요.";
+          winBar.classList.add("show");
+        } else if (anchorDone) {
+          progressText.textContent = "필수 Done · 픽원 0/1";
+          progressText.classList.add("complete");
+          winBar.textContent = "간호학과 5분 완료! 오늘은 여기서 멈춰도 성공이에요.";
+          winBar.classList.add("show");
+        } else if (optCount >= 1) {
+          progressText.textContent = "필수 0/1 · 픽원 Done";
+          progressText.classList.remove("complete");
+          winBar.textContent = "픽원 완료! 이제 간호학과 5분만 열면 오늘 완벽해요.";
+          winBar.classList.add("show");
+        } else {
+          progressText.textContent = "필수 0/1 · 픽원 0/1";
+          progressText.classList.remove("complete");
+          winBar.classList.remove("show");
+        }
+        resetBtn.disabled = totalDone === 0;
+      }
+
+      function hideToast() { toast.classList.remove("show"); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } }
+      function toggleItem(id) {
+        hideToast(); done[id] = !done[id];
+        if (done[id]) safeSet(keyFor(id), todayKey()); else safeRemove(keyFor(id));
+        render();
+      }
+      function pickRandom() {
+        const pool = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id] && el.dataset.id !== pickedId);
+        const fallback = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id]);
+        const candidates = pool.length ? pool : fallback;
+        if (!candidates.length) return;
+        pickedId = candidates[Math.floor(Math.random() * candidates.length)].dataset.id;
+        render();
+      }
+      function resetAll() {
+        if (!ALL_IDS.some((id) => done[id])) return;
+        lastSnapshot = {};
+        for (const id of ALL_IDS) { lastSnapshot[id] = done[id]; done[id] = false; safeRemove(keyFor(id)); }
+        pickedId = null; render(); hideToast(); toast.classList.add("show"); toastTimer = setTimeout(hideToast, 4000);
+      }
+      function undoReset() {
+        if (!lastSnapshot) return;
+        const today = todayKey();
+        for (const id of ALL_IDS) {
+          done[id] = Boolean(lastSnapshot[id]);
+          if (done[id]) safeSet(keyFor(id), today); else safeRemove(keyFor(id));
+        }
+        lastSnapshot = null; hideToast(); render();
+      }
+
+      anchor.addEventListener("click", () => toggleItem("nursing"));
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => { activeCat = tab.dataset.cat; pickedId = null; render(); });
+      }
+      for (const el of items) el.addEventListener("click", () => toggleItem(el.dataset.id));
+      pickRandomBtn.addEventListener("click", pickRandom);
+      pickedRerollBtn.addEventListener("click", pickRandom);
+      pickedDoneBtn.addEventListener("click", () => { if (pickedId) toggleItem(pickedId); });
+      resetBtn.addEventListener("click", resetAll);
+      undoBtn.addEventListener("click", undoReset);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && todayKey() !== currentDay) { loadState(); render(); }
+      });
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}); });
+      }
+      loadState(); render();
+    })();
+  </script>
+</body>
+</html>
