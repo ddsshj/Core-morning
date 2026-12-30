@@ -1,6 +1,6 @@
 # Once home
 
-Simple daily post-work must-do routine flowchart as a standalone offline-ready web app (PWA).
+Simple daily post-work must-do routine flowchart as a standalone offline-ready web app (PWA, resets automatically at 2:00 AM local time each day).
 
 ## Add to Home Screen (iPhone)
 1. Open the live URL in **Safari**.

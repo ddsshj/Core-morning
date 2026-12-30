@@ -639,12 +639,23 @@
       const STEPS = ["1", "2", "3", "4", "5", "6"];
       const keyFor = (id) => "once_home_" + id;
 
+      const RESET_HOUR = 2; // Day rolls over at 02:00 local time
+
       function todayKey() {
         const d = new Date();
+        d.setHours(d.getHours() - RESET_HOUR);
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         return y + "-" + m + "-" + day;
+      }
+
+      function msUntilNextReset() {
+        const now = new Date();
+        const next = new Date(now);
+        next.setHours(RESET_HOUR, 0, 0, 250);
+        if (next <= now) next.setDate(next.getDate() + 1);
+        return Math.max(1000, next.getTime() - now.getTime());
       }
 
       function safeGet(key) {
@@ -744,7 +755,26 @@
         toastTimer = setTimeout(hideToast, 4000);
       }
 
+      function syncDayIfNeeded() {
+        if (todayKey() !== currentDay) {
+          lastSnapshot = null;
+          hideToast();
+          loadState();
+          render();
+        }
+      }
+
+      let resetTimer = null;
+      function scheduleNextReset() {
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          syncDayIfNeeded();
+          scheduleNextReset();
+        }, msUntilNextReset());
+      }
+
       function toggleStep(id) {
+        syncDayIfNeeded();
         hideToast();
         done[id] = !done[id];
         if (done[id]) {
@@ -756,6 +786,7 @@
       }
 
       function resetAll() {
+        syncDayIfNeeded();
         const anyDone = STEPS.some((id) => done[id]);
         if (!anyDone) return;
         lastSnapshot = {};
@@ -771,6 +802,7 @@
       function undoReset() {
         if (!lastSnapshot) return;
         const today = todayKey();
+        currentDay = today;
         for (const id of STEPS) {
           done[id] = Boolean(lastSnapshot[id]);
           if (done[id]) {
@@ -793,11 +825,20 @@
       undoBtn.addEventListener("click", undoReset);
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && todayKey() !== currentDay) {
-          loadState();
-          render();
+        if (document.visibilityState === "visible") {
+          syncDayIfNeeded();
+          scheduleNextReset();
         }
       });
+      window.addEventListener("pageshow", () => {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      window.addEventListener("focus", () => {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      scheduleNextReset();
 
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {

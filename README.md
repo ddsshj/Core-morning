@@ -1,6 +1,6 @@
 # Core morning
 
-Simple daily morning routine flowchart (PWA — installable to home screen, offline-ready, resets automatically each day).
+Simple daily morning routine flowchart (PWA — installable to home screen, offline-ready, resets automatically at 2:00 AM local time each day).
 
 ## Steps
 1. Water, then brush teeth

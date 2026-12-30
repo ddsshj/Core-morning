@@ -1,4 +1,4 @@
-const CACHE_NAME = "pick-one-v1";
+const CACHE_NAME = "pick-one-v2";
 const ASSETS = [
   "./",
   "./index.html",

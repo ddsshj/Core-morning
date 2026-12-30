@@ -380,9 +380,23 @@
       const ALL_IDS = ["nursing", ...OPT_IDS];
       const keyFor = (id) => "pick_one_" + id;
 
+      const RESET_HOUR = 2; // Day rolls over at 02:00 local time
+
       function todayKey() {
         const d = new Date();
-        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        d.setHours(d.getHours() - RESET_HOUR);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function msUntilNextReset() {
+        const now = new Date();
+        const next = new Date(now);
+        next.setHours(RESET_HOUR, 0, 0, 250);
+        if (next <= now) next.setDate(next.getDate() + 1);
+        return Math.max(1000, next.getTime() - now.getTime());
       }
       function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
       function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -454,12 +468,33 @@
       }
 
       function hideToast() { toast.classList.remove("show"); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } }
+      function syncDayIfNeeded() {
+        if (todayKey() !== currentDay) {
+          lastSnapshot = null;
+          pickedId = null;
+          hideToast();
+          loadState();
+          render();
+        }
+      }
+
+      let resetTimer = null;
+      function scheduleNextReset() {
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          syncDayIfNeeded();
+          scheduleNextReset();
+        }, msUntilNextReset());
+      }
+
       function toggleItem(id) {
+        syncDayIfNeeded();
         hideToast(); done[id] = !done[id];
         if (done[id]) safeSet(keyFor(id), todayKey()); else safeRemove(keyFor(id));
         render();
       }
       function pickRandom() {
+        syncDayIfNeeded();
         const pool = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id] && el.dataset.id !== pickedId);
         const fallback = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id]);
         const candidates = pool.length ? pool : fallback;
@@ -468,6 +503,7 @@
         render();
       }
       function resetAll() {
+        syncDayIfNeeded();
         if (!ALL_IDS.some((id) => done[id])) return;
         lastSnapshot = {};
         for (const id of ALL_IDS) { lastSnapshot[id] = done[id]; done[id] = false; safeRemove(keyFor(id)); }
@@ -476,6 +512,7 @@
       function undoReset() {
         if (!lastSnapshot) return;
         const today = todayKey();
+        currentDay = today;
         for (const id of ALL_IDS) {
           done[id] = Boolean(lastSnapshot[id]);
           if (done[id]) safeSet(keyFor(id), today); else safeRemove(keyFor(id));
@@ -494,8 +531,20 @@
       resetBtn.addEventListener("click", resetAll);
       undoBtn.addEventListener("click", undoReset);
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && todayKey() !== currentDay) { loadState(); render(); }
+        if (document.visibilityState === "visible") {
+          syncDayIfNeeded();
+          scheduleNextReset();
+        }
       });
+      window.addEventListener("pageshow", () => {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      window.addEventListener("focus", () => {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      scheduleNextReset();
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}); });
       }

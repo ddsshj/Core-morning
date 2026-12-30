@@ -1,4 +1,4 @@
-const CACHE_NAME = "core-morning-v1";
+const CACHE_NAME = "core-morning-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && key.startsWith("core-morning-"))
           .map((key) => caches.delete(key))
       )
     )
