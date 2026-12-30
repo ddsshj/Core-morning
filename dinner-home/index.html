@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dinner &amp; home</title>
+
+  <meta name="description" content="ADHD-friendly daily dinner and home maintenance flowchart.">
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dinner &amp; home">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #EAECEF;
+      --text: #111214;
+      --quiet: #5B6068;
+      --faint: #9AA0A8;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --on-key-quiet: rgb(255 255 255 / .74);
+      --on-key-fill: rgb(255 255 255 / .14);
+      --done: #15803D;
+      --done-bg: #E8F5ED;
+      --done-text: #3F5246;
+      --line: #CBD0D8;
+      --line-done: #15803D;
+      --sheet-shadow: 0 12px 36px rgb(0 0 0 / .16);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: rgb(255 255 255 / .08);
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --on-key-quiet: rgb(17 18 20 / .68);
+        --on-key-fill: rgb(17 18 20 / .10);
+        --done: #4ADE80;
+        --done-bg: rgb(34 197 94 / .14);
+        --done-text: #A8C4B2;
+        --line: rgb(255 255 255 / .18);
+        --line-done: #4ADE80;
+        --sheet-shadow: 0 12px 36px rgb(0 0 0 / .5);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: auto;
+      background: var(--ground);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      height: auto;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 12px calc(32px + env(safe-area-inset-bottom));
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: calc(8px + env(safe-area-inset-top)) 4px 8px;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .progress-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--quiet);
+      white-space: nowrap;
+    }
+
+    .progress-text.complete {
+      color: var(--done);
+    }
+
+    .reset-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--quiet);
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 120ms ease-out, opacity 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .reset-btn:active {
+      transform: scale(.95);
+      background: var(--fill);
+    }
+
+    .reset-btn:disabled {
+      opacity: .35;
+      cursor: default;
+    }
+
+    .glyph {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .flow {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding-top: 2px;
+      padding-bottom: 8px;
+    }
+
+    .step {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      flex: 0 0 auto;
+      min-height: 82px;
+      border-radius: 22px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      background: var(--card);
+      color: var(--text);
+      transition:
+        transform 120ms ease-out,
+        background-color 160ms ease-out,
+        color 160ms ease-out,
+        opacity 160ms ease-out;
+    }
+
+    .step:active {
+      transform: scale(.975);
+    }
+
+    .step[data-state="next"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .step[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .num {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--fill);
+      color: var(--quiet);
+      transition: background-color 160ms ease-out, color 160ms ease-out;
+    }
+
+    .step[data-state="next"] .num {
+      background: var(--on-key-fill);
+      color: var(--on-key);
+    }
+
+    .step[data-state="done"] .num {
+      background: var(--done);
+      color: #FFFFFF;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .step[data-state="done"] .num {
+        color: #082012;
+      }
+    }
+
+    .icon-box {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: currentColor;
+      opacity: .9;
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+    }
+
+    .icon-box svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .step[data-state="done"] .icon-box {
+      opacity: .58;
+      transform: scale(.94);
+    }
+
+    .copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .label {
+      font-size: clamp(17px, 4.5vw, 20px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      overflow-wrap: break-word;
+    }
+
+    .cue {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.28;
+      letter-spacing: -0.01em;
+      color: var(--quiet);
+      overflow-wrap: break-word;
+    }
+
+    .step[data-state="next"] .cue {
+      color: var(--on-key-quiet);
+    }
+
+    .step[data-state="done"] .label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .85;
+    }
+
+    .step[data-state="done"] .cue {
+      color: var(--done-text);
+      opacity: .72;
+    }
+
+    .status {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--faint);
+      color: transparent;
+      transition:
+        background-color 160ms ease-out,
+        border-color 160ms ease-out,
+        color 160ms ease-out,
+        transform 180ms ease-out;
+    }
+
+    .step[data-state="next"] .status {
+      border-color: var(--on-key-quiet);
+    }
+
+    .step[data-state="done"] .status {
+      background: var(--done);
+      border-color: var(--done);
+      color: #FFFFFF;
+      animation: pop 180ms ease-out;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .step[data-state="done"] .status {
+        color: #082012;
+      }
+    }
+
+    .status .glyph {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.8;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.72); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .connector {
+      height: 16px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--line);
+      position: relative;
+      transition: color 160ms ease-out;
+    }
+
+    .connector::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 5px;
+      width: 2px;
+      background: currentColor;
+      border-radius: 1px;
+    }
+
+    .connector .glyph {
+      width: 14px;
+      height: 14px;
+      margin-top: 5px;
+      stroke-width: 2.4;
+    }
+
+    .connector.done {
+      color: var(--line-done);
+    }
+
+    .done-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--key);
+      color: var(--on-key);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .done-bar.show {
+      display: flex;
+      animation: rise 180ms ease-out;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .done-msg {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .done-action {
+      appearance: none;
+      border: 0;
+      background: var(--on-key);
+      color: var(--key);
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 120ms ease-out;
+    }
+
+    .done-action:active {
+      transform: scale(.96);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--key);
+      color: var(--on-key);
+      box-shadow: var(--sheet-shadow);
+      padding: 8px 10px 8px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      appearance: none;
+      border: 0;
+      background: var(--on-key-fill);
+      color: var(--on-key);
+      min-height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (min-width: 700px) {
+      .shell {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+      .step {
+        padding: 16px 22px;
+        gap: 16px;
+      }
+      .icon-box {
+        width: 40px;
+        height: 40px;
+      }
+      .icon-box svg {
+        width: 32px;
+        height: 32px;
+      }
+      .connector {
+        height: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-check" viewBox="0 0 24 24">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </symbol>
+      <symbol id="glyph-chevron-down" viewBox="0 0 24 24">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </symbol>
+      <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <polyline points="3 3 3 8 8 8"></polyline>
+      </symbol>
+      <symbol id="icon-dinner" viewBox="0 0 24 24">
+        <path d="M4 12h16c0 4.4-3.2 7.5-8 7.5S4 16.4 4 12Z"></path>
+        <path d="M8.5 8c0-1 .9-1.5.9-2.5M12 8c0-1 .9-1.5.9-2.5M15.5 8c0-1 .9-1.5.9-2.5"></path>
+      </symbol>
+      <symbol id="icon-pill" viewBox="0 0 24 24">
+        <rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-35 12 12)"></rect>
+        <line x1="9.2" y1="9.2" x2="14.8" y2="14.8"></line>
+      </symbol>
+      <symbol id="icon-rack" viewBox="0 0 24 24">
+        <path d="M4 17h16"></path>
+        <circle cx="8.5" cy="11" r="4.5"></circle>
+        <circle cx="15.5" cy="11" r="4.5"></circle>
+      </symbol>
+      <symbol id="icon-wash" viewBox="0 0 24 24">
+        <path d="M12 3c-2.5 3.6-5.5 6.8-5.5 10.2a5.5 5.5 0 0 0 11 0C17.5 9.8 14.5 6.6 12 3Z"></path>
+        <path d="M10 14.5a2 2 0 0 0 2 2"></path>
+      </symbol>
+      <symbol id="icon-walk" viewBox="0 0 24 24">
+        <circle cx="7" cy="9" r="2"></circle>
+        <circle cx="12" cy="6.5" r="2"></circle>
+        <circle cx="17" cy="9" r="2"></circle>
+        <path d="M7.5 16c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5c0 2-1.8 3.2-4.5 3.2S7.5 18 7.5 16Z"></path>
+      </symbol>
+      <symbol id="icon-mop" viewBox="0 0 24 24">
+        <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3Z"></path>
+        <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path>
+      </symbol>
+      <symbol id="icon-stretch" viewBox="0 0 24 24">
+        <rect x="3" y="10" width="18" height="4.5" rx="2.2"></rect>
+        <circle cx="7" cy="12.25" r="2.2"></circle>
+        <path d="M5 17.5h14"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Dinner &amp; home</h1>
+        <span class="progress-text" id="progressText">0 / 7</span>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn" aria-label="Reset all steps" disabled>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+        <span>Reset</span>
+      </button>
+    </header>
+
+    <section class="flow" id="flow" aria-label="Dinner and home flowchart">
+      <button type="button" class="step" data-step="1" data-state="next" aria-pressed="false">
+        <span class="num">1</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-dinner"></use></svg></span>
+        <span class="copy">
+          <span class="label">Eat dinner</span>
+          <span class="cue">Just plate it and sit down</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="1" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="2" data-state="todo" aria-pressed="false">
+        <span class="num">2</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-pill"></use></svg></span>
+        <span class="copy">
+          <span class="label">Take evening meds &amp; supplements</span>
+          <span class="cue">Right at the table, before standing up</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="2" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="3" data-state="todo" aria-pressed="false">
+        <span class="num">3</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-rack"></use></svg></span>
+        <span class="copy">
+          <span class="label">Put away clean dishes</span>
+          <span class="cue">Clears the rack · start with 3 items</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="3" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="4" data-state="todo" aria-pressed="false">
+        <span class="num">4</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-wash"></use></svg></span>
+        <span class="copy">
+          <span class="label">Wash dirty dishes</span>
+          <span class="cue">Just wash 1 item or soak them</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="4" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="5" data-state="todo" aria-pressed="false">
+        <span class="num">5</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-walk"></use></svg></span>
+        <span class="copy">
+          <span class="label">Walk Pepper</span>
+          <span class="cue">Grab leash only — Pepper does the rest</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="5" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="6" data-state="todo" aria-pressed="false">
+        <span class="num">6</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-mop"></use></svg></span>
+        <span class="copy">
+          <span class="label">Mop stretching spot</span>
+          <span class="cue">1 mat-sized spot counts — skip the rest</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+
+      <div class="connector" data-after="6" aria-hidden="true">
+        <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
+      </div>
+
+      <button type="button" class="step" data-step="7" data-state="todo" aria-pressed="false">
+        <span class="num">7</span>
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-stretch"></use></svg></span>
+        <span class="copy">
+          <span class="label">Stretch (up to 10 min)</span>
+          <span class="cue">Start with 2 min — stopping early still counts</span>
+        </span>
+        <span class="status" aria-hidden="true">
+          <svg class="glyph"><use href="#glyph-check"></use></svg>
+        </span>
+      </button>
+    </section>
+
+    <div class="done-bar" id="doneBar" role="status" aria-live="polite">
+      <span class="done-msg">Done — zero guilt left tonight</span>
+      <button type="button" class="done-action" id="startOverBtn">Start over</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span>All cleared</span>
+    <button type="button" class="toast-undo" id="undoBtn">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      const STEPS = ["1", "2", "3", "4", "5", "6", "7"];
+      const keyFor = (id) => "dinner_home_" + id;
+
+      function todayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function safeGet(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      let currentDay = todayKey();
+      const done = {};
+
+      function loadState() {
+        currentDay = todayKey();
+        for (const id of STEPS) {
+          done[id] = safeGet(keyFor(id)) === currentDay;
+        }
+      }
+
+      const buttons = Array.from(document.querySelectorAll(".step"));
+      const connectors = Array.from(document.querySelectorAll(".connector"));
+      const progressText = document.getElementById("progressText");
+      const resetBtn = document.getElementById("resetBtn");
+      const doneBar = document.getElementById("doneBar");
+      const startOverBtn = document.getElementById("startOverBtn");
+      const toast = document.getElementById("toast");
+      const undoBtn = document.getElementById("undoBtn");
+
+      let lastSnapshot = null;
+      let toastTimer = null;
+
+      function render() {
+        let count = 0;
+        let firstUndone = null;
+        for (const id of STEPS) {
+          if (done[id]) {
+            count++;
+          } else if (firstUndone === null) {
+            firstUndone = id;
+          }
+        }
+
+        for (const btn of buttons) {
+          const id = btn.dataset.step;
+          let state = "todo";
+          if (done[id]) {
+            state = "done";
+          } else if (id === firstUndone) {
+            state = "next";
+          }
+          btn.dataset.state = state;
+          btn.setAttribute("aria-pressed", done[id] ? "true" : "false");
+        }
+
+        for (const conn of connectors) {
+          const afterId = conn.dataset.after;
+          conn.classList.toggle("done", Boolean(done[afterId]));
+        }
+
+        if (count === STEPS.length) {
+          progressText.textContent = "Done";
+          progressText.classList.add("complete");
+          doneBar.classList.add("show");
+        } else {
+          progressText.textContent = count + " / " + STEPS.length;
+          progressText.classList.remove("complete");
+          doneBar.classList.remove("show");
+        }
+
+        resetBtn.disabled = count === 0;
+      }
+
+      function hideToast() {
+        toast.classList.remove("show");
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+      }
+
+      function showUndoToast() {
+        hideToast();
+        toast.classList.add("show");
+        toastTimer = setTimeout(hideToast, 4000);
+      }
+
+      function toggleStep(id) {
+        hideToast();
+        done[id] = !done[id];
+        if (done[id]) {
+          safeSet(keyFor(id), todayKey());
+        } else {
+          safeRemove(keyFor(id));
+        }
+        render();
+      }
+
+      function resetAll() {
+        const anyDone = STEPS.some((id) => done[id]);
+        if (!anyDone) return;
+        lastSnapshot = {};
+        for (const id of STEPS) {
+          lastSnapshot[id] = done[id];
+          done[id] = false;
+          safeRemove(keyFor(id));
+        }
+        render();
+        showUndoToast();
+      }
+
+      function undoReset() {
+        if (!lastSnapshot) return;
+        const today = todayKey();
+        for (const id of STEPS) {
+          done[id] = Boolean(lastSnapshot[id]);
+          if (done[id]) {
+            safeSet(keyFor(id), today);
+          } else {
+            safeRemove(keyFor(id));
+          }
+        }
+        lastSnapshot = null;
+        hideToast();
+        render();
+      }
+
+      for (const btn of buttons) {
+        btn.addEventListener("click", () => toggleStep(btn.dataset.step));
+      }
+
+      resetBtn.addEventListener("click", resetAll);
+      startOverBtn.addEventListener("click", resetAll);
+      undoBtn.addEventListener("click", undoReset);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && todayKey() !== currentDay) {
+          loadState();
+          render();
+        }
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
+      }
+
+      loadState();
+      render();
+    })();
+  </script>
+</body>
+</html>
