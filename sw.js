@@ -1,4 +1,4 @@
-const CACHE_NAME = "core-morning-v3";
+const CACHE_NAME = "core-morning-v4";
 const ASSETS = [
   "./",
   "./index.html",
