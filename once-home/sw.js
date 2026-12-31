@@ -1,11 +1,11 @@
-const CACHE_NAME = "once-home-v2";
+const CACHE_NAME = "once-home-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/icon-192.png?v=3",
+  "./icons/icon-512.png?v=3",
+  "./icons/apple-touch-icon.png?v=3"
 ];
 
 self.addEventListener("install", (event) => {
