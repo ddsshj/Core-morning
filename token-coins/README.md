@@ -15,5 +15,5 @@ Live: https://ddsshj.github.io/Core-morning/token-coins/
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (`token-coins-v2`) and the `?v=` query on icons.
-This service worker only clears its own `token-coins-` caches.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v3`, next `token-coins-v4`) and the `?v=` query on icons.
+This service worker only clears and looks up its own `token-coins-` cache.

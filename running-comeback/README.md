@@ -15,5 +15,5 @@ Live: https://ddsshj.github.io/Core-morning/running-comeback/
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (`running-comeback-v2`) and the `?v=` query on icons.
-This service worker only clears its own `running-comeback-` caches.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `running-comeback-v2`, next `running-comeback-v3`) and the `?v=` query on icons.
+This service worker only clears and looks up its own `running-comeback-` cache.

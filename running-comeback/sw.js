@@ -1,4 +1,4 @@
-const CACHE_NAME = "running-comeback-v1";
+const CACHE_NAME = "running-comeback-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,7 +10,9 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" })))
+    )
   );
   self.skipWaiting();
 });
@@ -32,19 +34,27 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  if (!url.pathname.startsWith(new URL("./", self.location).pathname)) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== "basic") {
+    caches.open(CACHE_NAME).then((cache) => {
+      // Look up ONLY this app's own cache, so another app's cache (e.g. the root
+      // Core-morning SW capturing first visits across its wider scope) cannot shadow us.
+      const lookup = event.request.mode === "navigate"
+        ? cache.match("./index.html")
+        : cache.match(event.request, { ignoreSearch: true });
+      return lookup.then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((response) => {
+            if (!response || response.status !== 200 || response.type !== "basic") {
+              return response;
+            }
+            const clone = response.clone();
+            cache.put(event.request, clone);
             return response;
-          }
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          return response;
-        })
-        .catch(() => caches.match("./index.html"));
+          })
+          .catch(() => cache.match("./index.html"));
+      });
     })
   );
 });
