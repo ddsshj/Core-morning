@@ -1,4 +1,4 @@
-const CACHE_NAME = "core-morning-v4";
+const CACHE_NAME = "core-morning-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -7,6 +7,23 @@ const ASSETS = [
   "./icons/icon-512.png?v=3",
   "./icons/apple-touch-icon.png?v=3"
 ];
+
+// Only handle Core morning's own root files. Sibling apps live in subfolders
+// (once-home/, meds/, ...) and are owned by their own service workers.
+const SCOPE_PATH = new URL("./", self.location.href).pathname;
+
+function isOwnAsset(url) {
+  if (url.origin !== self.location.origin) return false;
+  if (!url.pathname.startsWith(SCOPE_PATH)) return false;
+  const rel = url.pathname.slice(SCOPE_PATH.length);
+  return (
+    rel === "" ||
+    rel === "index.html" ||
+    rel === "manifest.json" ||
+    rel === "sw.js" ||
+    rel.startsWith("icons/")
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -30,6 +47,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (!isOwnAsset(url)) return;
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

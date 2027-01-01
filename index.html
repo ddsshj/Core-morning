@@ -66,7 +66,8 @@
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
+      min-height: 100%;
+      height: auto;
       background: var(--ground);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Pretendard", system-ui, sans-serif;
@@ -76,25 +77,34 @@
       overscroll-behavior: none;
     }
 
+    body {
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
     .shell {
       display: flex;
       flex-direction: column;
-      height: 100dvh;
-      max-height: 100dvh;
+      min-height: 100dvh;
+      height: auto;
       width: 100%;
       max-width: 560px;
       margin: 0 auto;
-      padding: calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));
+      padding: 0 12px calc(24px + env(safe-area-inset-bottom));
       min-width: 0;
     }
 
     .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ground);
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-shrink: 0;
       min-height: 44px;
-      padding: 0 4px 4px;
+      padding: calc(8px + env(safe-area-inset-top)) 4px 4px;
       gap: 12px;
     }
 
@@ -227,10 +237,9 @@
     }
 
     .flow {
-      flex: 1;
+      flex: 1 0 auto;
       display: flex;
       flex-direction: column;
-      min-height: 0;
       width: 100%;
     }
 
@@ -239,7 +248,7 @@
       border: 0;
       margin: 0;
       width: 100%;
-      flex: 1;
+      flex: 1 0 68px;
       min-height: 68px;
       border-radius: 22px;
       padding: 12px 18px;
@@ -526,6 +535,201 @@
       cursor: pointer;
     }
 
+    /* Collapsible bonus section ("시간 여유있으면 택1") */
+    .bonus {
+      margin-top: 10px;
+      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .bonus-toggle {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      min-height: 52px;
+      border-radius: 18px;
+      padding: 10px 14px 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 120ms ease-out, background-color 160ms ease-out;
+    }
+
+    .bonus-toggle:active {
+      transform: scale(.985);
+    }
+
+    .bonus-toggle:focus-visible,
+    .bonus-item:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .bonus-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .bonus-toggle-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .bonus-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--done);
+      white-space: nowrap;
+    }
+
+    .bonus-indicator[hidden] {
+      display: none;
+    }
+
+    .bonus-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--done);
+      flex-shrink: 0;
+    }
+
+    .bonus-chevron {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--quiet);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      transition: transform 180ms ease-out;
+    }
+
+    .bonus-toggle[aria-expanded="true"] .bonus-chevron {
+      transform: rotate(180deg);
+    }
+
+    .bonus-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bonus-panel[hidden] {
+      display: none;
+    }
+
+    .bonus-item {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      padding: 10px 16px 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      background: var(--card);
+      color: var(--text);
+      transition:
+        transform 120ms ease-out,
+        background-color 160ms ease-out,
+        color 160ms ease-out;
+    }
+
+    .bonus-item:active {
+      transform: scale(.985);
+    }
+
+    .bonus-item .bonus-label {
+      flex: 1;
+      min-width: 0;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      overflow-wrap: break-word;
+    }
+
+    .bonus-item[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .bonus-item[data-state="done"] .bonus-label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .85;
+    }
+
+    .bonus-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--faint);
+      color: transparent;
+      transition:
+        background-color 160ms ease-out,
+        border-color 160ms ease-out,
+        color 160ms ease-out,
+        transform 180ms ease-out;
+    }
+
+    .bonus-item[data-state="done"] .bonus-check {
+      background: var(--done);
+      border-color: var(--done);
+      color: #FFFFFF;
+      animation: pop 180ms ease-out;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .bonus-item[data-state="done"] .bonus-check {
+        color: #082012;
+      }
+    }
+
+    .bonus-check svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     @media (max-height: 540px) {
       .shell {
         height: auto;
@@ -686,6 +890,45 @@
       <span class="done-msg">All set — have a good one</span>
       <button type="button" class="done-action" id="startOverBtn">Start over</button>
     </div>
+
+    <section class="bonus" id="bonusSection" aria-label="시간 여유있으면 택1">
+      <button type="button" class="bonus-toggle" id="bonusToggle" aria-expanded="false" aria-controls="bonusPanel">
+        <span class="bonus-title" lang="ko">시간 여유있으면 택1</span>
+        <span class="bonus-toggle-right">
+          <span class="bonus-indicator" id="bonusIndicator" hidden>
+            <span class="bonus-dot" aria-hidden="true"></span>
+            <span id="bonusIndicatorText">1 done</span>
+          </span>
+          <svg class="bonus-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+        </span>
+      </button>
+      <div class="bonus-panel" id="bonusPanel" hidden>
+        <button type="button" class="bonus-item" data-bonus="1" data-state="todo" aria-pressed="false">
+          <span class="bonus-label" lang="ko">식기건조대 비우기</span>
+          <span class="bonus-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+          </span>
+        </button>
+        <button type="button" class="bonus-item" data-bonus="2" data-state="todo" aria-pressed="false">
+          <span class="bonus-label" lang="ko">빨래 세탁기에 넣기</span>
+          <span class="bonus-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+          </span>
+        </button>
+        <button type="button" class="bonus-item" data-bonus="3" data-state="todo" aria-pressed="false">
+          <span class="bonus-label" lang="ko">저녁밥 재료 손질</span>
+          <span class="bonus-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+          </span>
+        </button>
+        <button type="button" class="bonus-item" data-bonus="4" data-state="todo" aria-pressed="false">
+          <span class="bonus-label" lang="ko">건조기 완료 된 옷 3벌 개기</span>
+          <span class="bonus-check" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></svg>
+          </span>
+        </button>
+      </div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite">
@@ -696,9 +939,11 @@
   <script>
     (function () {
       const STEPS = ["1", "2", "3", "4", "5"];
+      const BONUS_STEPS = ["1", "2", "3", "4"];
       const keyFor = (id) => "core_morning_" + id;
+      const bonusKeyFor = (id) => "core_morning_bonus_" + id;
 
-      const RESET_HOUR = 2; // Day rolls over at 02:00 local time
+      const RESET_HOUR = 5; // Day rolls over at 05:00 local time
 
       function todayKey() {
         const d = new Date();
@@ -739,10 +984,14 @@
 
       let activeDate = todayKey();
       const done = {};
+      const bonusDone = {};
       function loadDay() {
         activeDate = todayKey();
         for (const id of STEPS) {
           done[id] = safeGet(keyFor(id)) === activeDate;
+        }
+        for (const id of BONUS_STEPS) {
+          bonusDone[id] = safeGet(bonusKeyFor(id)) === activeDate;
         }
       }
       loadDay();
@@ -755,6 +1004,11 @@
       const startOverBtn = document.getElementById("startOverBtn");
       const toast = document.getElementById("toast");
       const undoBtn = document.getElementById("undoBtn");
+      const bonusToggle = document.getElementById("bonusToggle");
+      const bonusPanel = document.getElementById("bonusPanel");
+      const bonusIndicator = document.getElementById("bonusIndicator");
+      const bonusIndicatorText = document.getElementById("bonusIndicatorText");
+      const bonusButtons = Array.from(document.querySelectorAll(".bonus-item"));
 
       let lastSnapshot = null;
       let toastTimer = null;
@@ -797,7 +1051,22 @@
           doneBar.classList.remove("show");
         }
 
-        resetBtn.disabled = count === 0;
+        let bonusCount = 0;
+        for (const btn of bonusButtons) {
+          const id = btn.dataset.bonus;
+          const isDone = Boolean(bonusDone[id]);
+          if (isDone) bonusCount++;
+          btn.dataset.state = isDone ? "done" : "todo";
+          btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+        }
+        if (bonusCount > 0) {
+          bonusIndicatorText.textContent = bonusCount + " done";
+          bonusIndicator.hidden = false;
+        } else {
+          bonusIndicator.hidden = true;
+        }
+
+        resetBtn.disabled = count === 0 && bonusCount === 0;
       }
 
       function hideToast() {
@@ -812,6 +1081,24 @@
         hideToast();
         toast.classList.add("show");
         toastTimer = setTimeout(hideToast, 4000);
+      }
+
+      function toggleBonus(id) {
+        syncDayIfNeeded();
+        hideToast();
+        bonusDone[id] = !bonusDone[id];
+        if (bonusDone[id]) {
+          safeSet(bonusKeyFor(id), todayKey());
+        } else {
+          safeRemove(bonusKeyFor(id));
+        }
+        render();
+      }
+
+      function toggleBonusPanel() {
+        const open = bonusToggle.getAttribute("aria-expanded") === "true";
+        bonusToggle.setAttribute("aria-expanded", open ? "false" : "true");
+        bonusPanel.hidden = open;
       }
 
       function syncDayIfNeeded() {
@@ -837,13 +1124,18 @@
 
       function resetAll() {
         syncDayIfNeeded();
-        const anyDone = STEPS.some((id) => done[id]);
+        const anyDone = STEPS.some((id) => done[id]) || BONUS_STEPS.some((id) => bonusDone[id]);
         if (!anyDone) return;
-        lastSnapshot = {};
+        lastSnapshot = { steps: {}, bonus: {} };
         for (const id of STEPS) {
-          lastSnapshot[id] = done[id];
+          lastSnapshot.steps[id] = done[id];
           done[id] = false;
           safeRemove(keyFor(id));
+        }
+        for (const id of BONUS_STEPS) {
+          lastSnapshot.bonus[id] = bonusDone[id];
+          bonusDone[id] = false;
+          safeRemove(bonusKeyFor(id));
         }
         render();
         showUndoToast();
@@ -854,11 +1146,19 @@
         const currentToday = todayKey();
         activeDate = currentToday;
         for (const id of STEPS) {
-          done[id] = Boolean(lastSnapshot[id]);
+          done[id] = Boolean(lastSnapshot.steps[id]);
           if (done[id]) {
             safeSet(keyFor(id), currentToday);
           } else {
             safeRemove(keyFor(id));
+          }
+        }
+        for (const id of BONUS_STEPS) {
+          bonusDone[id] = Boolean(lastSnapshot.bonus[id]);
+          if (bonusDone[id]) {
+            safeSet(bonusKeyFor(id), currentToday);
+          } else {
+            safeRemove(bonusKeyFor(id));
           }
         }
         lastSnapshot = null;
@@ -869,6 +1169,10 @@
       for (const btn of buttons) {
         btn.addEventListener("click", () => toggleStep(btn.dataset.step));
       }
+      for (const btn of bonusButtons) {
+        btn.addEventListener("click", () => toggleBonus(btn.dataset.bonus));
+      }
+      bonusToggle.addEventListener("click", toggleBonusPanel);
 
       resetBtn.addEventListener("click", resetAll);
       startOverBtn.addEventListener("click", resetAll);
