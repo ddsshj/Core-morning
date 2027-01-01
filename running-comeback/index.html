@@ -1701,7 +1701,7 @@
     (function () {
       "use strict";
 
-      var RESET_HOUR = 2;
+      var RESET_HOUR = 5;
       var KST_MS = 9 * 3600 * 1000;
       var DAY_MS = 86400000;
       var GRAND_TOTAL = 72;
@@ -1777,7 +1777,7 @@
         red: "🔴 과부하 경고! 2~3일 휴식이 필요해요. 오늘은 러닝을 쉬고, 어지럼증·흉통이 있으면 즉시 중단하고 통증이 이어지면 병원 상담하세요."
       };
 
-      /* ---------- time: KST, day rolls over at 02:00 ---------- */
+      /* ---------- time: KST, day rolls over at 05:00 ---------- */
 
       function pad2(n) { return (n < 10 ? "0" : "") + n; }
       function now() { return Date.now(); }
@@ -2195,7 +2195,7 @@
           btnDone.setAttribute("aria-disabled", "true");
         } else if (done) {
           doneLabel.textContent = "🎉 오늘 완료! 다음 회차 → " + currentRoundLabel();
-          doneCue.textContent = "새벽 2시가 지나면 다음 회차가 열려요";
+          doneCue.textContent = "오전 5시가 지나면 다음 회차가 열려요";
           btnDone.setAttribute("data-state", "done");
           btnDone.setAttribute("aria-disabled", "true");
         } else {

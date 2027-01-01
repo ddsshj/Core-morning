@@ -1,4 +1,4 @@
-const CACHE_NAME = "running-comeback-v2";
+const CACHE_NAME = "running-comeback-v3";
 const ASSETS = [
   "./",
   "./index.html",
