@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>러닝 복귀 버튼</title>
+  <meta name="description" content="6개월 24주 러닝 복귀 버튼 — 작은 시작도 완주로 쌓는 루틴.">
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="러닝 복귀">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=1">
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --fill: #ECEEF2;
+      --text: #111214;
+      --quiet: #555B64;
+      --faint: #8A9099;
+      --key: #111214;
+      --on-key: #FFFFFF;
+      --on-key-quiet: rgb(255 255 255 / .78);
+      --on-key-fill: rgb(255 255 255 / .14);
+      --done-bg: #E3F1E8;
+      --done-text: #17523A;
+      --solid-done: #166534;
+      --on-solid-done: #FFFFFF;
+      --green-bg: #E3F1E8;
+      --green-text: #14532D;
+      --green-solid: #166534;
+      --on-green-solid: #FFFFFF;
+      --amber-bg: #FEF3C7;
+      --amber-text: #78350F;
+      --amber-solid: #92400E;
+      --on-amber-solid: #FFFFFF;
+      --red-bg: #FEE2E2;
+      --red-text: #7F1D1D;
+      --red-solid: #B91C1C;
+      --on-red-solid: #FFFFFF;
+      --tag-bg: #166534;
+      --tag-text: #FFFFFF;
+      --sheet-shadow: 0 12px 36px rgb(0 0 0 / .16);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --fill: #272A31;
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --faint: #7E8490;
+        --key: #F4F5F7;
+        --on-key: #111214;
+        --on-key-quiet: rgb(17 18 20 / .72);
+        --on-key-fill: rgb(17 18 20 / .10);
+        --done-bg: #163022;
+        --done-text: #A7DDB9;
+        --solid-done: #4ADE80;
+        --on-solid-done: #052E16;
+        --green-bg: #14301F;
+        --green-text: #86EFAC;
+        --green-solid: #4ADE80;
+        --on-green-solid: #052E16;
+        --amber-bg: #3A2A08;
+        --amber-text: #FDE68A;
+        --amber-solid: #FBBF24;
+        --on-amber-solid: #3B1D00;
+        --red-bg: #3A1616;
+        --red-text: #FECACA;
+        --red-solid: #F87171;
+        --on-red-solid: #3B0A0A;
+        --tag-bg: #4ADE80;
+        --tag-text: #052E16;
+        --sheet-shadow: 0 12px 36px rgb(0 0 0 / .5);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: auto;
+      background: var(--ground);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      overflow-x: clip;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    button, a {
+      font-family: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 12px calc(32px + env(safe-area-inset-bottom));
+      min-width: 0;
+    }
+
+    .glyph {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ---------- sticky progression header ---------- */
+
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--ground);
+      padding: calc(env(safe-area-inset-top) + 12px) 0 8px;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 6px;
+    }
+
+    .chip {
+      position: relative;
+      min-width: 0;
+      min-height: 50px;
+      border-radius: 14px;
+      padding: 7px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      text-align: center;
+      background: var(--fill);
+      color: var(--quiet);
+      transition: background-color 160ms ease-out, color 160ms ease-out;
+    }
+
+    .chip-step {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      opacity: .9;
+    }
+
+    .chip-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    .chip-count {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      opacity: .9;
+    }
+
+    .chip-tag {
+      display: none;
+    }
+
+    .chip[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .chip[data-state="done"] .chip-name {
+      font-weight: 700;
+    }
+
+    .chip[data-state="current"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .chip[data-state="current"] .chip-name {
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .chip[data-state="current"] .chip-step {
+      opacity: 1;
+    }
+
+    .chip[data-state="current"] .chip-count {
+      color: var(--on-key-quiet);
+      opacity: 1;
+    }
+
+    .chip[data-state="current"] .chip-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+
+    .hero {
+      margin-top: 10px;
+      border-radius: 20px;
+      padding: 11px 15px 10px;
+      background-color: #14181F;
+      background-image:
+        radial-gradient(120% 135% at 88% 0%, rgb(56 189 248 / .30) 0%, rgb(56 189 248 / 0) 58%),
+        linear-gradient(140deg, #142436 0%, #14181F 52%, #10202B 100%);
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .hero-line {
+      font-size: clamp(15.5px, 4.3vw, 20.5px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: #FFFFFF;
+    }
+
+    .hero-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .thickbar {
+      flex: 1;
+      min-width: 0;
+      height: 16px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .24);
+      overflow: hidden;
+    }
+
+    .thickbar-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: 999px;
+      background: #FFFFFF;
+      transition: width 220ms ease-out;
+    }
+
+    .hero-pct {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      min-width: 3.1em;
+      text-align: right;
+      color: #FFFFFF;
+    }
+
+    .mini-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .minibar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .24);
+      overflow: hidden;
+    }
+
+    .minibar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #F2F4F7;
+      transition: width 220ms ease-out;
+    }
+
+    .mini-text {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #F2F4F7;
+      white-space: normal;
+    }
+
+    /* ---------- step clear banner ---------- */
+
+    .banner {
+      margin-top: 10px;
+      border-radius: 18px;
+      padding: 10px 8px 10px 16px;
+      background: var(--done-bg);
+      color: var(--done-text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .banner-x {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--done-text);
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .banner-x:active {
+      transform: scale(.95);
+    }
+
+    /* ---------- sections ---------- */
+
+    .group-title {
+      margin: 16px 6px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reassure {
+      margin: -2px 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--quiet);
+    }
+
+    .reassure.travel {
+      margin-top: -6px;
+    }
+
+    .reassure.travel[hidden] {
+      display: none;
+    }
+
+    .balance-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0 0 10px;
+    }
+
+    .balance-chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    /* ---------- 3-number tracker ---------- */
+
+    .tracker-card {
+      margin-top: 12px;
+      border-radius: 24px;
+      padding: 14px 16px 14px 18px;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tracker-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .t-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .t-label {
+      flex: 1 1 130px;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--quiet);
+    }
+
+    .t-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .t-big {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .t-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .t-badge[data-level="s"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .t-badge[data-level="f"] {
+      background: var(--solid-done);
+      color: var(--on-solid-done);
+    }
+
+    .t-badge[data-level="b"] {
+      background: var(--amber-solid);
+      color: var(--on-amber-solid);
+    }
+
+    .t-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 84px;
+      min-height: 48px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--fill);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .t-input::placeholder {
+      color: var(--quiet);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .t-input:focus {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+
+    .t-unit {
+      flex-shrink: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--quiet);
+    }
+
+    .t-seg {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    .t-seg-btn {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease-out, background-color 140ms ease-out;
+    }
+
+    .t-seg-btn:active {
+      transform: scale(.96);
+    }
+
+    .t-seg-btn[aria-pressed="true"] {
+      background: var(--key);
+      color: var(--on-key);
+      font-weight: 800;
+    }
+
+    .t-saved {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .safety-box {
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    /* ---------- big buttons ---------- */
+
+    .step,
+    .complete {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      border-radius: 24px;
+      padding: 14px 16px 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+
+    .step {
+      min-height: 80px;
+    }
+
+    .complete {
+      min-height: 86px;
+      padding: 16px 16px 16px 18px;
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .step:active,
+    .complete:active {
+      transform: scale(.975);
+    }
+
+    .step[data-state="next"] {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .step[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .step[data-state="half"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .complete[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .label {
+      display: block;
+      font-size: clamp(16.5px, 4.5vw, 20px);
+      font-weight: 700;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+    }
+
+    .complete .label {
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 800;
+    }
+
+    .cue {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--quiet);
+    }
+
+    .hint {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .hint.note {
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .step[data-state="next"] .cue,
+    .step[data-state="next"] .hint {
+      color: var(--on-key-quiet);
+    }
+
+    .step[data-state="done"] .cue,
+    .step[data-state="done"] .hint,
+    .step[data-state="half"] .cue,
+    .aux[data-state="half"] .cue {
+      color: var(--done-text);
+    }
+
+    .complete .cue {
+      color: var(--on-key-quiet);
+    }
+
+    .complete[data-state="done"] .cue {
+      color: var(--done-text);
+    }
+
+    .step[data-state="done"] .label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .88;
+    }
+
+    .pace {
+      display: inline-flex;
+      align-self: flex-start;
+      margin-top: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--on-key-fill);
+      color: var(--on-key);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .step[data-state="done"] .pace {
+      background: var(--solid-done);
+      color: var(--on-solid-done);
+    }
+
+    .status {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 2px solid var(--faint);
+      color: transparent;
+      transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out, transform 180ms ease-out;
+    }
+
+    .step[data-state="next"] .status,
+    .complete .status {
+      border-color: var(--on-key-quiet);
+    }
+
+    .step[data-state="done"] .status,
+    .step[data-state="half"] .status,
+    .complete[data-state="done"] .status {
+      background: var(--solid-done);
+      border-color: var(--solid-done);
+      color: var(--on-solid-done);
+      animation: pop 180ms ease-out;
+    }
+
+    .step[data-state="half"] .status {
+      background: transparent;
+      border-color: var(--solid-done);
+      color: var(--done-text);
+    }
+
+    .aux[data-state="half"] .status {
+      background: transparent;
+      border-color: var(--solid-done);
+      color: var(--solid-done);
+      animation: pop 180ms ease-out;
+    }
+
+    .status .glyph {
+      width: 18px;
+      height: 18px;
+      stroke-width: 2.8;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.72); }
+      70% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pulse-next {
+      0% { transform: scale(.985); }
+      45% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .step.pulse,
+    .complete.pulse {
+      animation: pulse-next 520ms ease-out 1;
+    }
+
+    /* ---------- knee signal card ---------- */
+
+    .knee-card {
+      cursor: default;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 14px 16px 14px 18px;
+    }
+
+    .knee-card:active {
+      transform: none;
+    }
+
+    .knee-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .knee-chip {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .knee-chip:active {
+      transform: scale(.96);
+    }
+
+    .knee-chip[data-knee="green"][aria-pressed="true"] {
+      background: var(--green-solid);
+      color: var(--on-green-solid);
+    }
+
+    .knee-chip[data-knee="yellow"][aria-pressed="true"] {
+      background: var(--amber-solid);
+      color: var(--on-amber-solid);
+    }
+
+    .knee-chip[data-knee="red"][aria-pressed="true"] {
+      background: var(--red-solid);
+      color: var(--on-red-solid);
+    }
+
+    .knee-info {
+      margin: 2px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .knee-info[data-knee="green"] {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .knee-info[data-knee="yellow"] {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+    }
+
+    .knee-info[data-knee="red"] {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .knee-note {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--quiet);
+    }
+
+    /* ---------- undo ---------- */
+
+    .undo-row {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 2px;
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .undo-row:active {
+      transform: scale(.975);
+    }
+
+    /* ---------- aux cards ---------- */
+
+    .aux {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      min-height: 72px;
+      border-radius: 24px;
+      padding: 14px 16px 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+
+    .aux:active {
+      transform: scale(.975);
+    }
+
+    .aux .label {
+      font-size: clamp(15px, 4.1vw, 18px);
+    }
+
+    .aux[data-state="half"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .fold {
+      border-radius: 24px;
+      background: var(--card);
+      min-width: 0;
+    }
+
+    .fold-head {
+      background: transparent;
+      border-radius: 24px;
+    }
+
+    .fold-head[data-open="true"] {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .fold-head:active {
+      background: var(--fill);
+    }
+
+    .chev {
+      transition: transform 160ms ease-out;
+    }
+
+    .fold-head[data-open="true"] .chev {
+      transform: rotate(180deg);
+    }
+
+    .fold-panel {
+      padding: 2px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vid {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 58px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--fill);
+      color: var(--text);
+      text-decoration: none;
+      transition: transform 120ms ease-out;
+    }
+
+    .vid:active {
+      transform: scale(.98);
+    }
+
+    .vid .glyph {
+      margin-top: 2px;
+    }
+
+    .vid-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .vid-title {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .vid-src {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .vid-meta {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .planb-done,
+    .planc-recognize {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--key);
+      color: var(--on-key);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+
+    .planb-done:active,
+    .planc-recognize:active {
+      transform: scale(.975);
+    }
+
+    .planb-done[aria-disabled="true"] {
+      background: var(--fill);
+      color: var(--quiet);
+      cursor: default;
+    }
+
+    .planc-hint {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--quiet);
+    }
+
+    .setter {
+      appearance: none;
+      border: 0;
+      width: 100%;
+      min-height: 64px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .setter:active {
+      transform: scale(.975);
+    }
+
+    .setter[data-state="done"] {
+      background: var(--solid-done);
+      color: var(--on-solid-done);
+    }
+
+    .setter .set-mark {
+      font-size: 15px;
+      font-weight: 800;
+      min-width: 1.2em;
+      text-align: right;
+    }
+
+    .planc-result {
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: var(--done-bg);
+      color: var(--done-text);
+      text-align: center;
+    }
+
+    .planc-clear {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .planc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 7px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--solid-done);
+      color: var(--on-solid-done);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    /* ---------- log ---------- */
+
+    .log-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 6px 14px;
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .log-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 4px 0;
+    }
+
+    .log-date {
+      width: 42px;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .log-method {
+      flex-shrink: 0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .log-sd {
+      flex: 1;
+      min-width: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .log-knee {
+      flex-shrink: 0;
+      min-width: 22px;
+      text-align: right;
+      font-size: 15px;
+      color: var(--quiet);
+    }
+
+    .log-empty {
+      margin: 0;
+      padding: 12px 0 14px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--quiet);
+    }
+
+    /* ---------- footer ---------- */
+
+    .jelly {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: transform 120ms ease-out;
+    }
+
+    .jelly:active {
+      transform: scale(.98);
+    }
+
+    .reset-area {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .quiet-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--quiet);
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 120ms ease-out;
+    }
+
+    .quiet-btn:active {
+      background: var(--fill);
+    }
+
+    .confirm-box {
+      margin-top: 8px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card);
+    }
+
+    .confirm-msg {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .confirm-btn {
+      appearance: none;
+      border: 0;
+      flex: 1;
+      min-height: 48px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+
+    .confirm-btn.cancel {
+      background: var(--fill);
+      color: var(--text);
+    }
+
+    .confirm-btn.yes {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .confirm-btn.yes.danger {
+      background: var(--red-solid);
+      color: var(--on-red-solid);
+    }
+
+    /* ---------- toast ---------- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 16px);
+      max-width: calc(100% - 24px);
+      width: max-content;
+      background: var(--key);
+      color: var(--on-key);
+      box-shadow: var(--sheet-shadow);
+      padding: 8px 10px 8px 16px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease-out, transform 160ms ease-out;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast-msg {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .toast-undo {
+      appearance: none;
+      border: 0;
+      flex-shrink: 0;
+      background: var(--on-key-fill);
+      color: var(--on-key);
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ---------- wide layout ---------- */
+
+    @media (min-width: 820px) {
+      .shell {
+        max-width: 940px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 24px;
+        align-items: start;
+        padding-top: 14px;
+      }
+
+      .sticky-top {
+        grid-column: 1 / -1;
+        padding-top: 6px;
+        margin-top: 10px;
+      }
+
+      .banner {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+
+      .today {
+        grid-column: 1;
+        grid-row: 3;
+      }
+
+      .aux-zone {
+        grid-column: 2;
+        grid-row: 3;
+      }
+
+      .log-zone {
+        grid-column: 1;
+        grid-row: 4;
+      }
+
+      .foot-zone {
+        grid-column: 2;
+        grid-row: 4;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="glyph-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></symbol>
+      <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></symbol>
+      <symbol id="glyph-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"></polygon></symbol>
+      <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></symbol>
+      <symbol id="glyph-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></symbol>
+    </defs>
+  </svg>
+
+  <main class="shell">
+    <div class="sticky-top" id="stickyTop">
+      <nav class="roadmap" aria-label="러닝 복귀 6 Phase 로드맵">
+        <div class="chip" data-step="1" data-state="current" id="chip1">
+          <span class="chip-tag" id="chip1Tag">지금 여기</span>
+          <span class="chip-step">Phase 1 · W1~4</span>
+          <span class="chip-name" id="chip1Name">몸 다시 움직이기</span>
+          <span class="chip-count" id="chip1Count">0/12</span>
+        </div>
+        <div class="chip" data-step="2" data-state="todo" id="chip2">
+          <span class="chip-tag" id="chip2Tag"></span>
+          <span class="chip-step">Phase 2 · W5~8</span>
+          <span class="chip-name" id="chip2Name">다시 달리기 시작</span>
+          <span class="chip-count" id="chip2Count">0/12</span>
+        </div>
+        <div class="chip" data-step="3" data-state="todo" id="chip3">
+          <span class="chip-tag" id="chip3Tag"></span>
+          <span class="chip-step">Phase 3 · W9~12</span>
+          <span class="chip-name" id="chip3Name">연속 달리기</span>
+          <span class="chip-count" id="chip3Count">0/12</span>
+        </div>
+        <div class="chip" data-step="4" data-state="todo" id="chip4">
+          <span class="chip-tag" id="chip4Tag"></span>
+          <span class="chip-step">Phase 4 · W13~16</span>
+          <span class="chip-name" id="chip4Name">5km 러너 복귀</span>
+          <span class="chip-count" id="chip4Count">0/12</span>
+        </div>
+        <div class="chip" data-step="5" data-state="todo" id="chip5">
+          <span class="chip-tag" id="chip5Tag"></span>
+          <span class="chip-step">Phase 5 · W17~20</span>
+          <span class="chip-name" id="chip5Name">속도 &amp; 지구력</span>
+          <span class="chip-count" id="chip5Count">0/12</span>
+        </div>
+        <div class="chip" data-step="6" data-state="todo" id="chip6">
+          <span class="chip-tag" id="chip6Tag"></span>
+          <span class="chip-step">Phase 6 · W21~24</span>
+          <span class="chip-name" id="chip6Name">장거리 도전</span>
+          <span class="chip-count" id="chip6Count">0/12</span>
+        </div>
+      </nav>
+
+      <section class="hero" aria-label="현재 진행 상황">
+        <div class="hero-line" id="heroLine">Phase 1 · Week 1 / 24 · Day 1 / 12</div>
+        <div class="hero-bar-row">
+          <div class="thickbar" id="heroBar" role="progressbar" aria-label="이번 Phase 진행 (12회)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8">
+            <div class="thickbar-fill" id="heroFill" style="width:8.3333%"></div>
+          </div>
+          <span class="hero-pct" id="heroPct">8%</span>
+        </div>
+        <div class="mini-row">
+          <div class="minibar"><div class="minibar-fill" id="miniFill"></div></div>
+          <span class="mini-text" id="miniText">6개월 누적 0 / 72회 · 0% · 목표 2027-06-19</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="banner" id="banner" role="status" aria-live="polite" hidden>
+      <span class="banner-text" id="bannerText"></span>
+      <button type="button" class="banner-x" id="bannerClose" aria-label="배너 닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <section class="today" aria-label="오늘의 큰 버튼 5개">
+      <h2 class="group-title">오늘의 버튼</h2>
+      <p class="reassure">하루 빠져도 괜찮아요 · 연속 출석·스트릭 없이 완료한 횟수로만 올라가요 · 빠뜨린 운동 보충 없이 중단해도 복귀!</p>
+      <p class="reassure travel" id="travelNote" hidden>✈️ 2월 마닐라 여행·한파 주는 플랜 B·걷기로 대체 OK!</p>
+      <div class="balance-row" aria-label="Minimum, Target, Bonus 기준">
+        <span class="balance-chip">Min 10분 걷기</span>
+        <span class="balance-chip">Target 오늘 루틴</span>
+        <span class="balance-chip">Bonus +5~10분</span>
+      </div>
+      <div class="stack">
+        <button type="button" class="step" id="btn1" data-state="next" aria-pressed="false">
+          <span class="copy">
+            <span class="label">👕 스포츠브라 &amp; 레깅스 입기</span>
+            <span class="cue">10초 시작선! 옷장에 두지 말고 침대·의자 위 세트로 바로</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
+        <button type="button" class="step" id="btn2" data-state="todo" aria-pressed="false">
+          <span class="copy">
+            <span class="label">👟 운동화 신고 현관 밖 5분</span>
+            <span class="cue">진짜 싫으면 5분만 걷고 돌아와도 통과</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
+        <button type="button" class="step" id="btn3" data-state="todo" aria-pressed="false">
+          <span class="copy">
+            <span class="label">🏃‍♀️ 런데이 완료하고 오기</span>
+            <span class="cue" id="runCue">화요일 · 걷기/러닝 + 홈트 — 평소 속도 30분 걷기 + 홈트</span>
+            <span class="pace" id="runPace" hidden>분/km 페이스 봉인!</span>
+            <span class="hint">런데이 앱에서 뛰고 돌아와 이 버튼만 탭!</span>
+            <span class="hint" id="runTip">퇴근 후 Pepper 산책이랑 묶기!</span>
+            <span class="hint note" id="phaseNote" hidden>평지 30분 평소 걷기 OK 기반 · 빠른 걷기는 '짧은 문장 말할 수 있는 정도'까지만!</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
+        <div class="step knee-card" id="kneeCard" data-state="todo" role="group" aria-label="무릎·몸 신호등 체크">
+          <div class="copy">
+            <span class="label">🚦 무릎·몸 신호등 체크</span>
+            <span class="cue">오늘 몸이 어땠는지 하나만 골라요</span>
+            <div class="knee-chips">
+              <button type="button" class="knee-chip" id="kneeGreen" data-knee="green" aria-pressed="false">🟢 0~2 편안</button>
+              <button type="button" class="knee-chip" id="kneeYellow" data-knee="yellow" aria-pressed="false">🟡 3~4 살짝</button>
+              <button type="button" class="knee-chip" id="kneeRed" data-knee="red" aria-pressed="false">🔴 5+ 휴식 필요</button>
+            </div>
+            <span class="knee-note">🟡이면 걷기 전환 권장 · 🔴이면 2~3일 휴식, 과부하 신호예요 · 어지럼증·현기증 오면 즉시 중단!</span>
+            <p class="knee-info" id="kneeInfo" hidden></p>
+          </div>
+        </div>
+
+        <button type="button" class="complete" id="btnDone" data-state="ready" aria-disabled="false">
+          <span class="copy">
+            <span class="label" id="doneLabel">✅ 오늘 완료! (→ Day 2 / 12)</span>
+            <span class="cue" id="doneCue">탭하면 오늘 기록이 저장되고 다음 회차로 넘어가요</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
+        <button type="button" class="undo-row" id="undoBtn" hidden>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+          <span id="undoText">직전 완료 되돌리기</span>
+        </button>
+      </div>
+
+      <section class="tracker-card" id="trackerCard" aria-label="이번 주 숫자 3개 트래커">
+        <h3 class="tracker-title">🔢 이번 주 숫자 3개</h3>
+        <div class="t-row">
+          <span class="t-label">① 주간 운동 횟수 <span class="t-sub" id="weekRange">이번 주 월~일</span></span>
+          <span class="t-big" id="weekCount">0 / 3</span>
+          <span class="t-badge" id="weekBadge" data-level="none">2회면 Successful Week</span>
+        </div>
+        <div class="t-row">
+          <label class="t-label" for="weightInput">② 주간 평균 체중 <span class="t-sub" id="weightWeek"></span></label>
+          <input class="t-input" id="weightInput" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="예: 94.2" autocomplete="off">
+          <span class="t-unit">kg</span>
+        </div>
+        <p class="t-saved" id="weightSaved" hidden></p>
+        <div class="t-row">
+          <label class="t-label" for="longestInput">③ 최장 연속 달리기(걷기)</label>
+          <input class="t-input" id="longestInput" type="number" inputmode="decimal" step="0.1" min="0" max="500" placeholder="예: 25" autocomplete="off">
+          <span class="t-seg" role="group" aria-label="최장 기록 단위 선택">
+            <button type="button" class="t-seg-btn" id="unitMin" aria-pressed="true">분</button>
+            <button type="button" class="t-seg-btn" id="unitKm" aria-pressed="false">km</button>
+          </span>
+        </div>
+        <p class="t-saved" id="longestSaved" hidden></p>
+      </section>
+
+      <p class="safety-box" id="safetyBox">⚠️ 과거 StairMaster 현기증 경험 + 빠른 걷기 숨참 → 본격 러닝 전 혈압·빈혈(페리틴)·갑상선 체크 권장 · 어지럼증·흉통 시 즉시 중단!</p>
+    </section>
+
+    <div class="aux-zone" id="auxZone">
+      <h2 class="group-title">보조 버튼</h2>
+      <div class="stack">
+        <button type="button" class="aux" id="btnHalf" data-state="todo" aria-pressed="false">
+          <span class="copy">
+            <span class="label">👕 스포츠브라까지만 (절반 통과)</span>
+            <span class="cue" id="halfCue">옷만 갈아입어도 오늘 움직인 거예요 · 절반 통과 0회</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
+        <section class="fold" id="planB" aria-label="플랜 B 실내 홈트">
+          <button type="button" class="aux fold-head" id="planBToggle" aria-expanded="false" aria-controls="planBPanel" data-open="false">
+            <span class="copy">
+              <span class="label">🏠 플랜 B · 실내 체중감량 홈트 (타이머 없음)</span>
+              <span class="cue">영상 3개 + 보너스 1개 · 화/목 홈트 겸용! · 영상 틀고 같이 움직여요</span>
+            </span>
+            <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </button>
+          <div class="fold-panel" id="planBPanel" hidden>
+            <a class="vid" href="https://www.youtube.com/watch?v=Tfd0JFzcC-M" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span class="vid-copy">
+                <span class="vid-title">11분 빠른 버닝 (2025 최신 · 강추)</span>
+                <span class="vid-src">growwithjo · HIIT Cardio That Doesn't Hurt Your Knees (But BURNS the Fat!)</span>
+                <span class="vid-meta">11:02 · 노점프 · 무릎 친화</span>
+              </span>
+            </a>
+            <a class="vid" href="https://www.youtube.com/watch?v=Nc_NZ3PXhE8" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span class="vid-copy">
+                <span class="vid-title">17분 걷기 유산소 (1,000만 뷰)</span>
+                <span class="vid-src">growwithjo · FAST Walking in 15 minutes | Fat Burning Walk at Home</span>
+                <span class="vid-meta">17:28 · 30초 동작+10초 걷기</span>
+              </span>
+            </a>
+            <a class="vid" href="https://www.youtube.com/watch?v=_t_DwpxWjyo" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span class="vid-copy">
+                <span class="vid-title">23분 유산소+복근 노반복 (330만 뷰)</span>
+                <span class="vid-src">Heather Robertson · Low Impact CARDIO + ABS Workout // No Repeats, No Jumping</span>
+                <span class="vid-meta">23:42 · 층간소음 0</span>
+              </span>
+            </a>
+            <a class="vid" href="https://www.youtube.com/watch?v=H0c-4nZjIWQ" target="_blank" rel="noopener">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-play"></use></svg>
+              <span class="vid-copy">
+                <span class="vid-title">보너스 30분 초보 응원형</span>
+                <span class="vid-src">Body Project · Fun, low impact workout for TOTAL beginners</span>
+                <span class="vid-meta">29:42 · 스탠딩 로우임팩트</span>
+              </span>
+            </a>
+            <button type="button" class="planb-done" id="planBDone" aria-disabled="false">
+              <span id="planBDoneLabel">플랜 B 완료! (→ Day 2 / 12)</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="fold" id="planC" aria-label="플랜 C 최소 미션">
+          <button type="button" class="aux fold-head" id="planCToggle" aria-expanded="false" aria-controls="planCPanel" data-open="false">
+            <span class="copy">
+              <span class="label">🛋 플랜 C · 진짜 아무것도 하기 싫을 때</span>
+              <span class="cue">스쿼트 25개 × 2세트면 오늘 최소 미션 통과</span>
+            </span>
+            <svg class="glyph chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </button>
+          <div class="fold-panel" id="planCPanel" hidden>
+            <p class="planc-hint">둘 다 체크하면 「오늘 최소 미션 통과」로 기록돼요</p>
+            <button type="button" class="setter" id="set1" data-state="todo" aria-pressed="false">
+              <span>1세트 · 스쿼트 25개</span>
+              <span class="set-mark" id="set1Mark" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="setter" id="set2" data-state="todo" aria-pressed="false">
+              <span>2세트 · 스쿼트 25개</span>
+              <span class="set-mark" id="set2Mark" aria-hidden="true"></span>
+            </button>
+            <div class="planc-result" id="planCStatus" role="status" aria-live="polite" hidden>
+              <p class="planc-clear" id="planCStatusText">최소치 클리어! 오늘도 통과예요 🎉</p>
+              <span class="planc-badge" id="planCBadge">오늘 최소 미션 통과</span>
+            </div>
+            <button type="button" class="planc-recognize" id="btnPlanCRecognize" hidden>
+              <span id="planCRecognizeLabel">오늘 완료로 인정 (→ Day 2 / 12)</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="log-zone" id="logZone" aria-label="최근 기록">
+      <h2 class="group-title">최근 기록</h2>
+      <div class="log-card">
+        <ul class="log-list" id="logList"></ul>
+        <p class="log-empty" id="logEmpty">아직 기록이 없어요. 오늘 첫 회차를 가볍게 시작해 봐요!</p>
+      </div>
+    </section>
+
+    <footer class="foot-zone" id="footZone">
+      <button type="button" class="jelly" id="shareBtn">진행 상황 복사하기</button>
+      <div class="reset-area">
+        <button type="button" class="quiet-btn" id="resetTodayBtn">오늘 체크만 지우기</button>
+        <button type="button" class="quiet-btn" id="resetAllBtn">진행도 전체 초기화</button>
+      </div>
+      <div class="confirm-box" id="confirmBox" hidden>
+        <p class="confirm-msg" id="confirmMsg"></p>
+        <div class="confirm-actions">
+          <button type="button" class="confirm-btn cancel" id="confirmCancel">취소</button>
+          <button type="button" class="confirm-btn yes" id="confirmYes"><span id="confirmYesLabel">확인</span></button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-msg" id="toastMsg"></span>
+    <button type="button" class="toast-undo" id="toastUndo" hidden>되돌리기</button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var RESET_HOUR = 2;
+      var KST_MS = 9 * 3600 * 1000;
+      var DAY_MS = 86400000;
+      var GRAND_TOTAL = 72;
+      var TOTAL_WEEKS = 24;
+      var GOAL_DATE = "2027-06-19";
+      var PHASE_SIZE = 12;
+
+      /* 6 Phase × 4주 × 주 3회 = 12회씩, 총 72회 (운동 비용 0원 · 헬스장/기구 X) */
+      var PHASES = [
+        { phase: 1, name: "몸 다시 움직이기", weeks: "W1~4", total: 12, startWeek: 1, pill: null, note: "런데이 걷기 순서: 2회차 → 3회차 → 5회차 → 6회차/4회차 (4회차가 제일 빡세요!) · 1회차는 회복 산책·Min용" },
+        { phase: 2, name: "다시 달리기 시작", weeks: "W5~8", total: 12, startWeek: 5, pill: "분/km 페이스 봉인!", note: null },
+        { phase: 3, name: "연속 달리기", weeks: "W9~12", total: 12, startWeek: 9, pill: "편안한 속도로만! 페이스 봉인", note: null },
+        { phase: 4, name: "5km 러너 복귀", weeks: "W13~16", total: 12, startWeek: 13, pill: "속도보다 5km 완주 능력!", note: null },
+        { phase: 5, name: "속도 & 지구력", weeks: "W17~20", total: 12, startWeek: 17, pill: "5km 페이스 개선 · 주말 7~10km", note: null },
+        { phase: 6, name: "장거리 도전", weeks: "W21~24", total: 12, startWeek: 21, pill: "적응 상태에 따라 주말 10~15km · 무리 금지!", note: null }
+      ];
+
+      /* 고정 주간 리듬: day % 3 === 1 화요일 · 2 목요일 · 0 토요일 */
+      var DAY_GUIDE = {
+        1: "화요일 · 걷기/러닝 + 홈트",
+        2: "목요일 · 걷기/러닝 + 홈트",
+        0: "토요일 · 장거리 걷기/러닝"
+      };
+      var DAY_TIP = {
+        1: "퇴근 후 Pepper 산책이랑 묶기!",
+        2: "퇴근 후 Pepper 산책이랑 묶기!",
+        0: "일요일은 선택적 회복 산책!"
+      };
+
+      /* 회차별 권장 루틴 [Phase-1][Day-1] (화/목/토 순서가 매 주 3회씩 반복) */
+      var ROUTINES = [
+        [ /* Phase 1 · 몸 다시 움직이기 (W1~4): 런데이 걷기 2회차 → 3회차 → 5회차 → 6회차/4회차 (4회차가 제일 빡셈) */
+          "런데이 2회차 · 다양한 걷기 (20분) + 홈트", "런데이 2회차 · 다양한 걷기 (20분) + 홈트", "런데이 2회차 · 다양한 걷기 (20분) + 가벼운 10분",
+          "런데이 3회차 · 파워워킹 (20분) + 홈트", "런데이 3회차 · 파워워킹 (20분) + 홈트", "런데이 3회차 · 파워워킹 (20분) + 가벼운 10분",
+          "런데이 5회차 · 30분 걷기운동 (중간 휴식 3회) + 홈트", "런데이 5회차 · 30분 걷기운동 (중간 휴식 3회) + 홈트", "런데이 5회차 · 30분 걷기운동 (중간 휴식 3회)",
+          "런데이 6회차 · 30분 걷기운동 (후반 13분 연속) + 홈트", "런데이 6회차 · 30분 걷기운동 (후반 13분 연속) + 홈트", "런데이 4회차 · 30분 걷기운동 (20분 연속 · 무릎 0~2 & 어지럼증 0 → Phase 2 해금!)"
+        ],
+        [ /* Phase 2 · 다시 달리기 시작 (W5~8): 1+2 → 2+2 → 3+1 → 4+1분 런워크 */
+          "1분 조깅 + 2분 걷기 × 6 (18분)", "1분 조깅 + 2분 걷기 × 6 (18분)", "1분 조깅 + 2분 걷기 × 9 (27분)",
+          "2분 조깅 + 2분 걷기 × 5 (20분)", "2분 조깅 + 2분 걷기 × 5 (20분)", "2분 조깅 + 2분 걷기 × 7 (28분)",
+          "3분 조깅 + 1분 걷기 × 5 (20분)", "3분 조깅 + 1분 걷기 × 5 (20분)", "3분 조깅 + 1분 걷기 × 7 (28분)",
+          "4분 조깅 + 1분 걷기 × 4 (20분)", "4분 조깅 + 1분 걷기 × 4 (20분)", "4분 조깅 + 1분 걷기 × 6 (30분)"
+        ],
+        [ /* Phase 3 · 연속 달리기 (W9~12): 10+1 → 15분 연속 → 2km → 3km */
+          "10분 조깅 + 1분 걷기 × 2 (22분)", "10분 조깅 + 1분 걷기 × 2 (22분)", "10분 조깅 + 1분 걷기 × 3 (33분)",
+          "15분 연속 조깅", "15분 연속 조깅", "18분 연속 조깅",
+          "2km 연속 조깅", "2km 연속 조깅", "2.5km 연속 조깅",
+          "2.5km 연속 조깅", "2.5km 연속 조깅", "3km 연속 조깅 도전!"
+        ],
+        [ /* Phase 4 · 5km 러너 복귀 (W13~16): 3.5 → 4 → 4.5 → 5km 완주 */
+          "3.5km 연속 조깅", "3.5km 연속 조깅", "3.5km 완주 (페이스 무시, 완주 우선)",
+          "4km 연속 조깅", "4km 연속 조깅", "4km 완주 (7~8분/km)",
+          "4.5km 연속 조깅", "4.5km 연속 조깅", "4.5km 완주 (7~8분/km)",
+          "4km 가볍게 (5km 전 충전)", "4km 가볍게 (5km 전 충전)", "5km 완주! 🎉 (5km 러너 복귀)"
+        ],
+        [ /* Phase 5 · 속도 & 지구력 (W17~20): 주중 5km 속도 개선 + 토요일 7→8→9→10km */
+          "주중 5km (7~8분/km 편하게)", "주중 5km (7~8분/km 편하게)", "주말 7km (페이스 보지 말고 완주 우선)",
+          "주중 5km (후반 1km 조금 빠르게)", "주중 5km (후반 1km 조금 빠르게)", "주말 8km (페이스 보지 말고 완주 우선)",
+          "주중 5km (7분대 페이스 도전)", "주중 5km (7분대 페이스 도전)", "주말 9km (페이스 보지 말고 완주 우선)",
+          "주중 5km (7~8분/km 편하게)", "주중 5km (7~8분/km 편하게)", "주말 10km (페이스 보지 말고 완주 우선)"
+        ],
+        [ /* Phase 6 · 장거리 도전 (W21~24): 주중 5km 7~8분/km + 토요일 11→12→9(회복)→15km */
+          "주중 5km (7~8분/km 편하게)", "주중 5km (7~8분/km 편하게)", "주말 11km (페이스 보지 말고 완주 우선)",
+          "주중 5km (7~8분/km 편하게)", "주중 5km (7~8분/km 편하게)", "주말 12km (페이스 보지 말고 완주 우선)",
+          "주중 5km (7~8분/km · 회복주라 더 편하게)", "주중 5km (7~8분/km · 회복주라 더 편하게)", "회복주 9km (가볍고 짧게)",
+          "주중 5km (7~8분/km 편하게)", "주중 3km 가볍게 (15km 전 충전)", "주말 15km 완주! 🎉 (페이스 보지 말고 완주 우선)"
+        ]
+      ];
+
+      var KNEE_TEXT = {
+        green: "🟢 편안해요! 오늘은 계획대로 가요.",
+        yellow: "🟡 살짝 무리가 왔어요. 오늘은 걷기로 전환 권장! (런데이 대신 빠른 걷기나 플랜 B)",
+        red: "🔴 과부하 경고! 2~3일 휴식이 필요해요. 오늘은 러닝을 쉬고, 어지럼증·흉통이 있으면 즉시 중단하고 통증이 이어지면 병원 상담하세요."
+      };
+
+      /* ---------- time: KST, day rolls over at 02:00 ---------- */
+
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function now() { return Date.now(); }
+
+      function dayKeyAt(ms) {
+        var d = new Date(ms + KST_MS - RESET_HOUR * 3600000);
+        return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+      }
+
+      function todayKey() { return dayKeyAt(now()); }
+
+      function msUntilNextRollover(ms) {
+        var shifted = ms + KST_MS - RESET_HOUR * 3600000;
+        var next = (Math.floor(shifted / DAY_MS) + 1) * DAY_MS;
+        return Math.max(1000, next - shifted);
+      }
+
+      /* ---------- storage (one key per thing) ---------- */
+
+      function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function put(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+      function remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+      function logKey(i) { return "rc_log_" + i; }
+
+      /* ---------- state ---------- */
+
+      var today = todayKey();
+      var state = { step: 1, day: 1, total: 0, lastDone: null, doneDate: null, seq: 0, undo: null };
+      var checks = { b1: false, b2: false, b3: false };
+      var knee = null;
+      var sets = { s1: false, s2: false };
+      var halfToday = false;
+      var halfCount = 0;
+      var weightVal = null;
+      var longestVal = null;
+      var longestUnit = "분";
+      var bannerMsg = null;
+      var bannerDismissed = false;
+      var openPanels = { b: false, c: false };
+      var confirmMode = null;
+      var toastTimer = null;
+      var rolloverTimer = null;
+
+      /* ---------- dom ---------- */
+
+      function $(id) { return document.getElementById(id); }
+
+      var heroLine = $("heroLine");
+      var heroPct = $("heroPct");
+      var heroFill = $("heroFill");
+      var heroBar = $("heroBar");
+      var miniFill = $("miniFill");
+      var miniText = $("miniText");
+      var banner = $("banner");
+      var bannerText = $("bannerText");
+      var bannerClose = $("bannerClose");
+      var chips = [
+        { root: $("chip1"), tag: $("chip1Tag"), name: $("chip1Name"), count: $("chip1Count") },
+        { root: $("chip2"), tag: $("chip2Tag"), name: $("chip2Name"), count: $("chip2Count") },
+        { root: $("chip3"), tag: $("chip3Tag"), name: $("chip3Name"), count: $("chip3Count") },
+        { root: $("chip4"), tag: $("chip4Tag"), name: $("chip4Name"), count: $("chip4Count") },
+        { root: $("chip5"), tag: $("chip5Tag"), name: $("chip5Name"), count: $("chip5Count") },
+        { root: $("chip6"), tag: $("chip6Tag"), name: $("chip6Name"), count: $("chip6Count") }
+      ];
+      var checkBtns = [$("btn1"), $("btn2"), $("btn3")];
+      var runCue = $("runCue");
+      var runPace = $("runPace");
+      var runTip = $("runTip");
+      var phaseNote = $("phaseNote");
+      var travelNote = $("travelNote");
+      var kneeCard = $("kneeCard");
+      var kneeBtns = [
+        { color: "green", el: $("kneeGreen") },
+        { color: "yellow", el: $("kneeYellow") },
+        { color: "red", el: $("kneeRed") }
+      ];
+      var kneeInfo = $("kneeInfo");
+      var btnDone = $("btnDone");
+      var doneLabel = $("doneLabel");
+      var doneCue = $("doneCue");
+      var undoBtn = $("undoBtn");
+      var undoText = $("undoText");
+      var btnHalf = $("btnHalf");
+      var halfCue = $("halfCue");
+      var planBToggle = $("planBToggle");
+      var planBPanel = $("planBPanel");
+      var planBDone = $("planBDone");
+      var planBDoneLabel = $("planBDoneLabel");
+      var planCToggle = $("planCToggle");
+      var planCPanel = $("planCPanel");
+      var set1 = $("set1");
+      var set2 = $("set2");
+      var set1Mark = $("set1Mark");
+      var set2Mark = $("set2Mark");
+      var planCStatus = $("planCStatus");
+      var planCStatusText = $("planCStatusText");
+      var planCBadge = $("planCBadge");
+      var btnPlanCRecognize = $("btnPlanCRecognize");
+      var planCRecognizeLabel = $("planCRecognizeLabel");
+      var logList = $("logList");
+      var logEmpty = $("logEmpty");
+      var resetTodayBtn = $("resetTodayBtn");
+      var resetAllBtn = $("resetAllBtn");
+      var confirmBox = $("confirmBox");
+      var confirmMsg = $("confirmMsg");
+      var confirmYes = $("confirmYes");
+      var confirmCancel = $("confirmCancel");
+      var confirmYesLabel = $("confirmYesLabel");
+      var toast = $("toast");
+      var toastMsg = $("toastMsg");
+      var toastUndo = $("toastUndo");
+      var weekRange = $("weekRange");
+      var weekCount = $("weekCount");
+      var weekBadge = $("weekBadge");
+      var weightWeek = $("weightWeek");
+      var weightInput = $("weightInput");
+      var weightSaved = $("weightSaved");
+      var longestInput = $("longestInput");
+      var longestSaved = $("longestSaved");
+      var unitMin = $("unitMin");
+      var unitKm = $("unitKm");
+
+      function show(node, visible) {
+        if (!node) return;
+        if (visible) node.removeAttribute("hidden");
+        else node.setAttribute("hidden", "");
+      }
+
+      /* ---------- load ---------- */
+
+      function clampInt(v, min, max) {
+        var n = parseInt(v, 10);
+        if (isNaN(n)) return min;
+        if (n < min) return min;
+        if (n > max) return max;
+        return n;
+      }
+
+      function loadState() {
+        today = todayKey();
+        state.step = clampInt(get("rc_step"), 1, PHASES.length);
+        state.day = clampInt(get("rc_day"), 1, PHASES[state.step - 1].total);
+        state.total = clampInt(get("rc_total_done"), 0, GRAND_TOTAL);
+        state.lastDone = get("rc_last_done") || null;
+        state.doneDate = get("rc_done_date") || null;
+        state.seq = clampInt(get("rc_log_seq"), 0, 100000);
+
+        var u = null;
+        try { u = JSON.parse(get("rc_undo") || "null"); } catch (e) { u = null; }
+        if (!(u && typeof u === "object" && typeof u.index === "number" && u.index >= 0 &&
+              u.step >= 1 && u.step <= PHASES.length &&
+              typeof u.day === "number" && u.day >= 1 && u.day <= PHASES[u.step - 1].total)) {
+          u = null;
+        }
+        state.undo = u;
+
+        /* 숫자 3개 트래커 (주간 체중은 주마다 개별 키 rc_weight_YYYY-Www) */
+        longestUnit = get("rc_longest_unit") === "km" ? "km" : "분";
+        longestVal = get("rc_longest_val");
+        if (longestVal === "" || longestVal === undefined) longestVal = null;
+        weightVal = get("rc_weight_" + isoWeekId(today));
+        if (weightVal === "" || weightVal === undefined) weightVal = null;
+        if (weightInput) weightInput.value = weightVal === null ? "" : weightVal;
+        if (longestInput) longestInput.value = longestVal === null ? "" : longestVal;
+
+        checks.b1 = get("rc_b1") === today;
+        checks.b2 = get("rc_b2") === today;
+        checks.b3 = get("rc_b3") === today;
+
+        knee = null;
+        var k = get("rc_b4");
+        if (k && k.indexOf(today + "|") === 0) {
+          var c = k.slice(today.length + 1);
+          if (c === "green" || c === "yellow" || c === "red") knee = c;
+        }
+
+        sets.s1 = get("rc_planc_1") === today;
+        sets.s2 = get("rc_planc_2") === today;
+        halfToday = get("rc_half") === today;
+        halfCount = clampInt(get("rc_half_count"), 0, 100000);
+      }
+
+      /* ---------- derived ---------- */
+
+      function todayDone() { return state.doneDate === today; }
+      function isComplete() { return state.total >= GRAND_TOTAL; }
+      function isLocked() { return todayDone() || isComplete(); }
+      function stepInfo() { return PHASES[state.step - 1]; }
+
+      /* 전체 24주 기준 누적 주차 (1~24) */
+      function computeWeek(phase, day) {
+        var w = PHASES[phase - 1].startWeek + Math.floor((day - 1) / 3);
+        return Math.min(TOTAL_WEEKS, Math.max(1, w));
+      }
+
+      function nextOf(phase, day) {
+        var st = PHASES[phase - 1];
+        if (day < st.total) return { step: phase, day: day + 1, stepCleared: false, allDone: false };
+        if (phase < PHASES.length) return { step: phase + 1, day: 1, stepCleared: true, allDone: false };
+        return { step: PHASES.length, day: st.total, stepCleared: false, allDone: true };
+      }
+
+      function nextLabelFrom(phase, day) {
+        var nx = nextOf(phase, day);
+        if (nx.allDone) return "72회 완주!";
+        if (nx.step !== phase) return "Phase " + nx.step + " · Day 1 / " + PHASES[nx.step - 1].total;
+        return "Day " + nx.day + " / " + PHASES[phase - 1].total;
+      }
+
+      function currentRoundLabel() {
+        return "Phase " + state.step + " · Day " + state.day + " / " + stepInfo().total;
+      }
+
+      function routineFor(phase, day) {
+        var row = ROUTINES[phase - 1];
+        return row[Math.max(0, Math.min(row.length - 1, day - 1))];
+      }
+
+      /* 화/목/토 고정 주간 리듬: day % 3 === 1 화, 2 목, 0 토 */
+      function guideFor(day) {
+        return DAY_GUIDE[day % 3];
+      }
+
+      function tipFor(day) {
+        return DAY_TIP[day % 3];
+      }
+
+      /* ---------- week helpers (KST day key 기준, 월~일 한 주) ---------- */
+
+      function keyToUTC(key) {
+        var p = String(key).split("-");
+        return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+      }
+
+      function keyFromUTC(ms) {
+        var d = new Date(ms);
+        return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+      }
+
+      function weekStartKey(key) {
+        var ms = keyToUTC(key);
+        var back = (new Date(ms).getUTCDay() + 6) % 7;
+        return keyFromUTC(ms - back * DAY_MS);
+      }
+
+      function isoWeekId(key) {
+        var d = new Date(keyToUTC(key));
+        var dayNum = d.getUTCDay() || 7;
+        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+        var y = d.getUTCFullYear();
+        var yearStart = Date.UTC(y, 0, 1);
+        var wk = Math.ceil((((d.getTime() - yearStart) / DAY_MS) + 1) / 7);
+        return y + "-W" + pad2(wk);
+      }
+
+      function fmtMD(key) {
+        var p = String(key).split("-");
+        return parseInt(p[1], 10) + "." + parseInt(p[2], 10);
+      }
+
+      /* 이번 주 월~일 KST 공식 완료 수 (절반 통과·미인정 플랜C는 제외) */
+      function countWeekOfficial() {
+        var startMs = keyToUTC(weekStartKey(today));
+        var endMs = startMs + 7 * DAY_MS;
+        var n = 0;
+        for (var i = state.seq - 1; i >= 0; i--) {
+          var raw = get(logKey(i));
+          if (!raw) continue;
+          var e = null;
+          try { e = JSON.parse(raw); } catch (err) { e = null; }
+          if (!e || !e.date) continue;
+          var dms = keyToUTC(e.date);
+          if (dms >= startMs && dms < endMs && e.official === true) n++;
+        }
+        return n;
+      }
+
+      function weekBadgeInfo(n) {
+        if (n >= 4) return { text: "Full Completion + Bonus 🔥", level: "b" };
+        if (n === 3) return { text: "Full Completion 🎉", level: "f" };
+        if (n === 2) return { text: "Successful Week ✓", level: "s" };
+        if (n === 1) return { text: "1회 · 2회면 Successful Week", level: "none" };
+        return { text: "2회면 Successful Week", level: "none" };
+      }
+
+      function fmtDate(key) {
+        if (!key) return "";
+        var p = String(key).split("-");
+        if (p.length < 3) return key;
+        var curY = today.slice(0, 4);
+        return (p[0] === curY ? "" : p[0] + ".") + parseInt(p[1], 10) + "." + parseInt(p[2], 10);
+      }
+
+      function pulse(el) {
+        if (!el || !el.classList) return;
+        el.classList.remove("pulse");
+        try { void el.offsetWidth; } catch (e) {}
+        el.classList.add("pulse");
+      }
+
+      /* ---------- toast ---------- */
+
+      function hideToast() {
+        if (toast) toast.classList.remove("show");
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      }
+
+      function showToast(msg, withUndo) {
+        toastMsg.textContent = msg;
+        show(toastUndo, !!withUndo);
+        toast.classList.add("show");
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+          toastTimer = null;
+        }, withUndo ? 5000 : 3200);
+      }
+
+      /* ---------- render ---------- */
+
+      function render(animateNext) {
+        var st = stepInfo();
+        var complete = isComplete();
+        var done = todayDone();
+        var locked = done || complete;
+
+        /* hero */
+        var week = computeWeek(state.step, state.day);
+        heroLine.textContent = "Phase " + state.step + " · Week " + week + " / " + TOTAL_WEEKS + " · Day " + state.day + " / " + st.total;
+        var pct = Math.round((state.day / st.total) * 100);
+        heroPct.textContent = pct + "%";
+        heroFill.style.width = ((state.day / st.total) * 100) + "%";
+        heroBar.setAttribute("aria-valuenow", String(pct));
+        var opct = Math.round((state.total / GRAND_TOTAL) * 100);
+        miniFill.style.width = ((state.total / GRAND_TOTAL) * 100) + "%";
+        miniText.textContent = "6개월 누적 " + state.total + " / " + GRAND_TOTAL + "회 · " + opct + "% · 목표 " + GOAL_DATE;
+
+        /* roadmap chips */
+        for (var i = 0; i < PHASES.length; i++) {
+          var s = PHASES[i];
+          var ch = chips[i];
+          var cs;
+          if (complete) cs = "done";
+          else if (s.phase < state.step) cs = "done";
+          else if (s.phase === state.step) cs = "current";
+          else cs = "todo";
+          ch.root.setAttribute("data-state", cs);
+          if (cs === "current") ch.root.setAttribute("aria-current", "step");
+          else ch.root.removeAttribute("aria-current");
+          ch.name.textContent = (cs === "done" ? "✓ " : "") + s.name;
+          var ccount;
+          if (cs === "done") ccount = s.total;
+          else if (cs === "current") ccount = state.day - 1;
+          else ccount = 0;
+          ch.count.textContent = ccount + "/" + s.total;
+          ch.tag.textContent = cs === "current" ? "지금 여기" : "";
+        }
+
+        /* checks 1~3 */
+        var boxes = [checks.b1, checks.b2, checks.b3];
+        var firstUndone = -1;
+        if (!locked) {
+          for (var j = 0; j < 3; j++) {
+            if (!boxes[j]) { firstUndone = j; break; }
+          }
+        }
+        for (var j2 = 0; j2 < 3; j2++) {
+          var stt = boxes[j2] ? "done" : (j2 === firstUndone ? "next" : "todo");
+          checkBtns[j2].setAttribute("data-state", stt);
+          checkBtns[j2].setAttribute("aria-pressed", boxes[j2] ? "true" : "false");
+          checkBtns[j2].setAttribute("data-locked", locked ? "true" : "false");
+        }
+        if (animateNext && firstUndone >= 0) pulse(checkBtns[firstUndone]);
+
+        /* run routine line: 화/목/토 고정 리듬 + 회차 루틴 + 팁 */
+        runCue.textContent = guideFor(state.day) + " — " + routineFor(state.step, state.day);
+        runTip.textContent = tipFor(state.day);
+        var pill = st.pill;
+        if (pill) {
+          runPace.textContent = pill;
+          show(runPace, true);
+        } else {
+          show(runPace, false);
+        }
+        /* Phase 안내 문구 (Phase 1: 평지 30분 평소 걷기 OK 기반 · 빠른 걷기 강도 기준) */
+        if (st.note) {
+          phaseNote.textContent = st.note;
+          show(phaseNote, true);
+        } else {
+          show(phaseNote, false);
+        }
+        /* 2월 마닐라 여행·한파 대체 안내: Phase 2~6 */
+        show(travelNote, state.step >= 2);
+
+        /* knee */
+        for (var ki = 0; ki < kneeBtns.length; ki++) {
+          var kb = kneeBtns[ki];
+          kb.el.setAttribute("aria-pressed", knee === kb.color ? "true" : "false");
+          kb.el.setAttribute("aria-disabled", locked ? "true" : "false");
+        }
+        kneeCard.setAttribute("data-state", knee ? knee : "todo");
+        if (knee) {
+          kneeInfo.setAttribute("data-knee", knee);
+          kneeInfo.textContent = KNEE_TEXT[knee];
+          show(kneeInfo, true);
+        } else {
+          show(kneeInfo, false);
+        }
+
+        /* complete button */
+        if (complete) {
+          doneLabel.textContent = "🏆 72회 완주 완료! 정말 대단해요";
+          doneCue.textContent = "Phase 1~6, 72회를 모두 채웠어요 · 6개월 코스 완주!";
+          btnDone.setAttribute("data-state", "done");
+          btnDone.setAttribute("aria-disabled", "true");
+        } else if (done) {
+          doneLabel.textContent = "🎉 오늘 완료! 다음 회차 → " + currentRoundLabel();
+          doneCue.textContent = "새벽 2시가 지나면 다음 회차가 열려요";
+          btnDone.setAttribute("data-state", "done");
+          btnDone.setAttribute("aria-disabled", "true");
+        } else {
+          doneLabel.textContent = "✅ 오늘 완료! (→ " + nextLabelFrom(state.step, state.day) + ")";
+          doneCue.textContent = "탭하면 오늘 기록이 저장되고 다음 회차로 넘어가요";
+          var allChecked = checks.b1 && checks.b2 && checks.b3;
+          btnDone.setAttribute("data-state", allChecked ? "ready-hot" : "ready");
+          btnDone.setAttribute("aria-disabled", "false");
+          if (animateNext && allChecked) pulse(btnDone);
+        }
+
+        /* undo */
+        if (state.undo) {
+          undoText.textContent = "직전 완료 되돌리기 · Phase " + state.undo.step + " · Day " + state.undo.day;
+          show(undoBtn, true);
+        } else {
+          show(undoBtn, false);
+        }
+
+        /* half pass */
+        btnHalf.setAttribute("data-state", halfToday ? "half" : "todo");
+        btnHalf.setAttribute("aria-pressed", halfToday ? "true" : "false");
+        btnHalf.setAttribute("data-locked", locked ? "true" : "false");
+        if (halfToday) {
+          halfCue.textContent = "오늘 절반 통과 ✓ · 누적 " + halfCount + "회 · Day 숫자는 그대로예요";
+        } else if (locked) {
+          halfCue.textContent = "오늘은 완료했어요 ✓ 내일 또 움직여요";
+        } else {
+          halfCue.textContent = "옷만 갈아입어도 오늘 움직인 거예요 · 절반 통과 " + halfCount + "회";
+        }
+
+        /* plan B */
+        show(planBPanel, openPanels.b);
+        planBToggle.setAttribute("aria-expanded", openPanels.b ? "true" : "false");
+        planBToggle.setAttribute("data-open", openPanels.b ? "true" : "false");
+        if (locked) {
+          planBDoneLabel.textContent = "오늘은 이미 완료했어요 ✓";
+          planBDone.setAttribute("aria-disabled", "true");
+        } else {
+          planBDoneLabel.textContent = "플랜 B 완료! (→ " + nextLabelFrom(state.step, state.day) + ")";
+          planBDone.setAttribute("aria-disabled", "false");
+        }
+
+        /* plan C */
+        show(planCPanel, openPanels.c);
+        planCToggle.setAttribute("aria-expanded", openPanels.c ? "true" : "false");
+        planCToggle.setAttribute("data-open", openPanels.c ? "true" : "false");
+        set1.setAttribute("aria-pressed", sets.s1 ? "true" : "false");
+        set2.setAttribute("aria-pressed", sets.s2 ? "true" : "false");
+        set1.setAttribute("data-state", sets.s1 ? "done" : "todo");
+        set2.setAttribute("data-state", sets.s2 ? "done" : "todo");
+        set1.setAttribute("data-locked", locked ? "true" : "false");
+        set2.setAttribute("data-locked", locked ? "true" : "false");
+        set1Mark.textContent = sets.s1 ? "✓" : "";
+        set2Mark.textContent = sets.s2 ? "✓" : "";
+        var cleared = sets.s1 && sets.s2;
+        show(planCStatus, cleared);
+        if (cleared) {
+          planCStatusText.textContent = "최소치 클리어! 오늘도 통과예요 🎉";
+          planCBadge.textContent = "오늘 최소 미션 통과";
+        }
+        if (cleared && !locked) {
+          planCRecognizeLabel.textContent = "오늘 완료로 인정 (→ " + nextLabelFrom(state.step, state.day) + ")";
+          show(btnPlanCRecognize, true);
+        } else {
+          show(btnPlanCRecognize, false);
+        }
+
+        /* banner */
+        var bm = bannerMsg || (!bannerDismissed && complete ? "🏆 72회 완주! Phase 1~6, 6개월(24주) 코스를 모두 끝냈어요. 정말 대단해요!" : null);
+        if (bm) {
+          bannerText.textContent = bm;
+          show(banner, true);
+        } else {
+          show(banner, false);
+        }
+
+        renderTracker();
+        renderLog();
+      }
+
+      function renderLog() {
+        logList.innerHTML = "";
+        var shown = 0;
+        for (var i = state.seq - 1; i >= 0 && shown < 10; i--) {
+          var raw = get(logKey(i));
+          if (!raw) continue;
+          var e = null;
+          try { e = JSON.parse(raw); } catch (err) { e = null; }
+          if (!e || !e.method) continue;
+          shown++;
+          var li = document.createElement("li");
+          li.className = "log-row";
+          var d = document.createElement("span");
+          d.className = "log-date";
+          d.textContent = fmtDate(e.date);
+          var m = document.createElement("span");
+          m.className = "log-method";
+          m.setAttribute("data-method", e.method);
+          m.textContent = e.method;
+          var sd = document.createElement("span");
+          sd.className = "log-sd";
+          sd.textContent = "Phase " + e.step + " · Day " + e.day;
+          var kn = document.createElement("span");
+          kn.className = "log-knee";
+          kn.textContent = e.knee === "green" ? "🟢" : e.knee === "yellow" ? "🟡" : e.knee === "red" ? "🔴" : "·";
+          li.appendChild(d);
+          li.appendChild(m);
+          li.appendChild(sd);
+          li.appendChild(kn);
+          logList.appendChild(li);
+        }
+        show(logEmpty, shown === 0);
+      }
+
+      function renderTracker() {
+        var n = countWeekOfficial();
+        weekCount.textContent = n + " / 3";
+        var b = weekBadgeInfo(n);
+        weekBadge.textContent = b.text;
+        weekBadge.setAttribute("data-level", b.level);
+
+        var ws = weekStartKey(today);
+        var wEnd = keyFromUTC(keyToUTC(ws) + 6 * DAY_MS);
+        weekRange.textContent = "이번 주 " + fmtMD(ws) + "~" + fmtMD(wEnd) + " (월~일)";
+
+        var wid = isoWeekId(today);
+        weightWeek.textContent = "(" + wid + ")";
+        if (weightVal !== null) {
+          weightSaved.textContent = "이번 주(" + wid + ") 평균 체중 저장됨 ✓";
+          show(weightSaved, true);
+        } else {
+          show(weightSaved, false);
+        }
+
+        unitMin.setAttribute("aria-pressed", longestUnit === "분" ? "true" : "false");
+        unitKm.setAttribute("aria-pressed", longestUnit === "km" ? "true" : "false");
+        if (longestVal !== null) {
+          longestSaved.textContent = "최장 기록 저장됨 ✓ " + longestVal + longestUnit;
+          show(longestSaved, true);
+        } else {
+          show(longestSaved, false);
+        }
+      }
+
+      /* ---------- 3-number tracker actions ---------- */
+
+      function onWeightInput() {
+        var v = String(weightInput.value === undefined || weightInput.value === null ? "" : weightInput.value).trim();
+        var key = "rc_weight_" + isoWeekId(today);
+        if (v === "") {
+          remove(key);
+          weightVal = null;
+        } else {
+          var num = parseFloat(v);
+          if (!isFinite(num) || num <= 0 || num > 400) return;
+          put(key, v);
+          weightVal = v;
+        }
+        renderTracker();
+      }
+
+      function onLongestInput() {
+        var v = String(longestInput.value === undefined || longestInput.value === null ? "" : longestInput.value).trim();
+        if (v === "") {
+          remove("rc_longest_val");
+          longestVal = null;
+        } else {
+          var num = parseFloat(v);
+          if (!isFinite(num) || num <= 0 || num > 1000) return;
+          put("rc_longest_val", v);
+          put("rc_longest_unit", longestUnit);
+          longestVal = v;
+        }
+        renderTracker();
+      }
+
+      function setLongestUnit(u) {
+        if (u !== "분" && u !== "km") return;
+        longestUnit = u;
+        put("rc_longest_unit", u);
+        renderTracker();
+      }
+
+      /* ---------- log helpers ---------- */
+
+      function findTodayEntry(method, official) {
+        for (var i = state.seq - 1; i >= 0; i--) {
+          var raw = get(logKey(i));
+          if (!raw) continue;
+          var e = null;
+          try { e = JSON.parse(raw); } catch (err) { e = null; }
+          if (e && e.date === today && e.method === method && !!e.official === !!official) return i;
+        }
+        return -1;
+      }
+
+      function dropEntry(i) {
+        if (i < 0) return;
+        remove(logKey(i));
+        if (state.seq === i + 1) {
+          state.seq = i;
+          put("rc_log_seq", state.seq);
+        }
+      }
+
+      function appendEntry(entry) {
+        var idx = state.seq;
+        put(logKey(idx), JSON.stringify(entry));
+        state.seq = idx + 1;
+        put("rc_log_seq", state.seq);
+        return idx;
+      }
+
+      /* ---------- actions ---------- */
+
+      function toggleCheck(n) {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요! 내일 다시 열려요"); return; }
+        var key = "rc_b" + n;
+        var prop = "b" + n;
+        checks[prop] = !checks[prop];
+        if (checks[prop]) {
+          put(key, today);
+          put("rc_today_date", today);
+        } else {
+          remove(key);
+        }
+        render(true);
+        if (checks[prop]) {
+          var nextN = !checks.b1 ? "1" : (!checks.b2 ? "2" : (!checks.b3 ? "3" : null));
+          if (nextN) showToast("체크! 이제 " + nextN + "번 버튼으로 넘어가요");
+          else showToast("체크 완료! 이제 「오늘 완료」만 누르면 돼요");
+        } else {
+          showToast("체크를 풀었어요");
+        }
+      }
+
+      function selectKnee(color) {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요! 내일 다시 열려요"); return; }
+        if (knee === color) {
+          knee = null;
+          remove("rc_b4");
+          showToast("신호등 선택을 풀었어요");
+        } else {
+          knee = color;
+          put("rc_b4", today + "|" + color);
+          put("rc_today_date", today);
+          if (color === "green") showToast("🟢 편안해요! 오늘은 계획대로 가요");
+          else if (color === "yellow") showToast("🟡 살짝 무리! 오늘은 걷기 전환 권장");
+          else showToast("🔴 과부하 경고 · 2~3일 휴식하세요");
+        }
+        render(false);
+      }
+
+      function completeToday(method) {
+        syncDay();
+        if (isComplete() || todayDone()) { showToast("오늘은 이미 완료했어요!"); return; }
+
+        var prevStep = state.step;
+        var prevDay = state.day;
+        var prevTotal = state.total;
+        var prevLast = state.lastDone;
+        var prevDoneDate = state.doneDate;
+
+        var entry = {
+          ts: now(),
+          date: today,
+          method: method,
+          step: prevStep,
+          day: prevDay,
+          knee: knee || null,
+          official: true
+        };
+
+        var type = "append";
+        var index = state.seq;
+        var prevEntry = null;
+        if (method === "플랜C") {
+          var pi = findTodayEntry("플랜C", false);
+          if (pi !== -1) {
+            type = "update";
+            index = pi;
+            prevEntry = get(logKey(pi));
+          }
+        }
+        put(logKey(index), JSON.stringify(entry));
+        if (type === "append") {
+          state.seq = index + 1;
+          put("rc_log_seq", state.seq);
+        }
+
+        var undo = {
+          type: type,
+          index: index,
+          prevEntry: prevEntry,
+          step: prevStep,
+          day: prevDay,
+          total: prevTotal,
+          lastDone: prevLast || "",
+          doneDate: prevDoneDate || ""
+        };
+        state.undo = undo;
+        put("rc_undo", JSON.stringify(undo));
+
+        var nx = nextOf(prevStep, prevDay);
+        state.total = prevTotal + 1;
+        state.lastDone = today;
+        state.doneDate = today;
+        bannerDismissed = false;
+
+        if (nx.allDone) {
+          state.total = GRAND_TOTAL;
+          state.step = PHASES.length;
+          state.day = PHASES[PHASES.length - 1].total;
+          bannerMsg = "🏆 72회 완주! Phase 1~6, 6개월(24주) 코스를 모두 끝냈어요. 정말 대단해요!";
+          showToast("🏆 72회 완주! 정말 대단해요!", true);
+        } else {
+          state.step = nx.step;
+          state.day = nx.day;
+          if (nx.stepCleared) {
+            bannerMsg = "🎉 Phase " + prevStep + " 클리어! " + PHASES[prevStep - 1].name + " 완료 → 이제 Phase " + nx.step + " " + PHASES[nx.step - 1].name + " 시작!";
+            showToast("🎉 Phase " + prevStep + " 클리어! 이제 Phase " + nx.step + " " + PHASES[nx.step - 1].name, true);
+          } else {
+            bannerMsg = null;
+            var doneTag = method === "플랜B" ? "플랜 B 완료!" : (method === "플랜C" ? "플랜 C 인정!" : "Phase " + prevStep + " · Day " + prevDay + " 완료!");
+            showToast("🎉 " + doneTag + " → " + nextLabelFrom(prevStep, prevDay), true);
+          }
+        }
+
+        put("rc_step", state.step);
+        put("rc_day", state.day);
+        put("rc_total_done", state.total);
+        put("rc_last_done", today);
+        put("rc_done_date", today);
+
+        render(false);
+      }
+
+      function undoCompletion() {
+        syncDay();
+        var u = state.undo;
+        if (!u) return;
+
+        if (u.type === "append") {
+          remove(logKey(u.index));
+          if (state.seq === u.index + 1) {
+            state.seq = u.index;
+            put("rc_log_seq", state.seq);
+          }
+        } else if (u.type === "update") {
+          put(logKey(u.index), u.prevEntry);
+        }
+
+        state.step = u.step;
+        state.day = u.day;
+        state.total = u.total;
+        state.lastDone = u.lastDone ? u.lastDone : null;
+        state.doneDate = u.doneDate ? u.doneDate : null;
+
+        put("rc_step", state.step);
+        put("rc_day", state.day);
+        put("rc_total_done", state.total);
+        if (state.lastDone) put("rc_last_done", state.lastDone); else remove("rc_last_done");
+        if (state.doneDate) put("rc_done_date", state.doneDate); else remove("rc_done_date");
+
+        state.undo = null;
+        remove("rc_undo");
+        bannerMsg = null;
+        bannerDismissed = false;
+        hideToast();
+        render(false);
+        showToast("되돌렸어요! " + currentRoundLabel() + " 다시 도전!");
+      }
+
+      function toggleHalf() {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요! 내일 또 움직여요"); return; }
+        if (halfToday) {
+          dropEntry(findTodayEntry("절반", false));
+          halfToday = false;
+          remove("rc_half");
+          halfCount = Math.max(0, halfCount - 1);
+          put("rc_half_count", halfCount);
+          render(false);
+          showToast("절반 통과 기록을 풀었어요");
+          return;
+        }
+        appendEntry({
+          ts: now(),
+          date: today,
+          method: "절반",
+          step: state.step,
+          day: state.day,
+          knee: knee || null,
+          official: false
+        });
+        halfToday = true;
+        put("rc_half", today);
+        halfCount = halfCount + 1;
+        put("rc_half_count", halfCount);
+        render(false);
+        showToast("👕 절반 통과! 오늘 움직였어요 (누적 " + halfCount + "회)");
+      }
+
+      function toggleSet(n) {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요! 내일 다시 열려요"); return; }
+        var prop = "s" + n;
+        var key = "rc_planc_" + n;
+        sets[prop] = !sets[prop];
+        if (sets[prop]) put(key, today);
+        else remove(key);
+
+        var cleared = sets.s1 && sets.s2;
+        if (cleared) {
+          if (findTodayEntry("플랜C", false) === -1) {
+            appendEntry({
+              ts: now(),
+              date: today,
+              method: "플랜C",
+              step: state.step,
+              day: state.day,
+              knee: knee || null,
+              official: false
+            });
+          }
+          showToast("최소치 클리어! 오늘도 통과예요 🎉");
+        } else {
+          dropEntry(findTodayEntry("플랜C", false));
+          showToast((sets.s1 || sets.s2) ? "1세트 남았어요! 25개만 더" : "세트 체크를 풀었어요");
+        }
+        render(false);
+      }
+
+      function togglePlanB() { openPanels.b = !openPanels.b; render(false); }
+      function togglePlanC() { openPanels.c = !openPanels.c; render(false); }
+
+      function completePlanB() {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요!"); return; }
+        completeToday("플랜B");
+      }
+
+      function recognizePlanC() {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요!"); return; }
+        if (!(sets.s1 && sets.s2)) return;
+        completeToday("플랜C");
+      }
+
+      function syncDay() {
+        var t = todayKey();
+        if (t === today) return false;
+        loadState();
+        today = t;
+        bannerMsg = null;
+        bannerDismissed = false;
+        hideToast();
+        render(false);
+        return true;
+      }
+
+      function scheduleRollover() {
+        if (rolloverTimer) { clearTimeout(rolloverTimer); rolloverTimer = null; }
+        rolloverTimer = setTimeout(function () {
+          rolloverTimer = null;
+          syncDay();
+          scheduleRollover();
+        }, msUntilNextRollover(now()));
+      }
+
+      /* ---------- reset (inline two-step confirm, no alert/confirm/prompt) ---------- */
+
+      function openConfirm(mode) {
+        confirmMode = mode;
+        confirmMsg.textContent = mode === "today"
+          ? "오늘 체크(1~3번 버튼·신호등·플랜C 세트)만 지울까요? Phase·Day 진행도와 기록·숫자 3개는 그대로예요."
+          : "Phase·Day 진행도와 모든 기록·숫자 3개를 처음으로 되돌릴까요? 되돌릴 수 없어요.";
+        confirmYesLabel.textContent = mode === "today" ? "오늘 체크 지우기" : "전부 초기화";
+        confirmYes.classList.toggle("danger", mode === "all");
+        show(confirmBox, true);
+      }
+
+      function closeConfirm() {
+        confirmMode = null;
+        show(confirmBox, false);
+      }
+
+      function resetTodayChecks() {
+        syncDay();
+        remove("rc_b1");
+        remove("rc_b2");
+        remove("rc_b3");
+        remove("rc_b4");
+        remove("rc_planc_1");
+        remove("rc_planc_2");
+        remove("rc_today_date");
+        checks.b1 = false;
+        checks.b2 = false;
+        checks.b3 = false;
+        knee = null;
+        sets.s1 = false;
+        sets.s2 = false;
+        dropEntry(findTodayEntry("플랜C", false));
+        render(false);
+        showToast("오늘 체크를 모두 지웠어요");
+      }
+
+      function resetAllData() {
+        var i;
+        for (i = 0; i < state.seq; i++) remove(logKey(i));
+        remove("rc_step");
+        remove("rc_day");
+        remove("rc_total_done");
+        remove("rc_last_done");
+        remove("rc_done_date");
+        remove("rc_log_seq");
+        remove("rc_undo");
+        remove("rc_today_date");
+        remove("rc_half");
+        remove("rc_half_count");
+        remove("rc_b1");
+        remove("rc_b2");
+        remove("rc_b3");
+        remove("rc_b4");
+        remove("rc_planc_1");
+        remove("rc_planc_2");
+
+        /* 숫자 3개 트래커도 초기화 (최근 60주 체중 키 포함) */
+        var wsMs = keyToUTC(weekStartKey(todayKey()));
+        for (i = 0; i < 60; i++) {
+          remove("rc_weight_" + isoWeekId(keyFromUTC(wsMs - i * 7 * DAY_MS)));
+        }
+        remove("rc_longest_val");
+        remove("rc_longest_unit");
+        weightVal = null;
+        longestVal = null;
+        longestUnit = "분";
+        if (weightInput) weightInput.value = "";
+        if (longestInput) longestInput.value = "";
+
+        today = todayKey();
+        state = { step: 1, day: 1, total: 0, lastDone: null, doneDate: null, seq: 0, undo: null };
+        checks = { b1: false, b2: false, b3: false };
+        knee = null;
+        sets = { s1: false, s2: false };
+        halfToday = false;
+        halfCount = 0;
+        bannerMsg = null;
+        bannerDismissed = false;
+        hideToast();
+        render(false);
+        showToast("처음부터 다시 시작! Phase 1 · Day 1");
+      }
+
+      function confirmYesHandler() {
+        var mode = confirmMode;
+        closeConfirm();
+        if (mode === "today") resetTodayChecks();
+        else if (mode === "all") resetAllData();
+      }
+
+      /* ---------- events ---------- */
+
+      checkBtns[0].addEventListener("click", function () { toggleCheck(1); });
+      checkBtns[1].addEventListener("click", function () { toggleCheck(2); });
+      checkBtns[2].addEventListener("click", function () { toggleCheck(3); });
+      for (var kb = 0; kb < kneeBtns.length; kb++) {
+        (function (color) {
+          kneeBtns[kb].el.addEventListener("click", function () { selectKnee(color); });
+        })(kneeBtns[kb].color);
+      }
+      btnDone.addEventListener("click", function () {
+        syncDay();
+        if (isComplete() || todayDone()) { showToast("오늘은 이미 완료했어요!"); return; }
+        var method = "런데이";
+        if (sets.s1 && sets.s2 && findTodayEntry("플랜C", false) !== -1) method = "플랜C";
+        completeToday(method);
+      });
+      undoBtn.addEventListener("click", undoCompletion);
+      toastUndo.addEventListener("click", undoCompletion);
+      btnHalf.addEventListener("click", toggleHalf);
+      planBToggle.addEventListener("click", togglePlanB);
+      planBDone.addEventListener("click", completePlanB);
+      planCToggle.addEventListener("click", togglePlanC);
+      set1.addEventListener("click", function () { toggleSet(1); });
+      set2.addEventListener("click", function () { toggleSet(2); });
+      btnPlanCRecognize.addEventListener("click", recognizePlanC);
+      bannerClose.addEventListener("click", function () {
+        bannerMsg = null;
+        bannerDismissed = true;
+        render(false);
+      });
+      resetTodayBtn.addEventListener("click", function () { openConfirm("today"); });
+      resetAllBtn.addEventListener("click", function () { openConfirm("all"); });
+      confirmCancel.addEventListener("click", closeConfirm);
+      confirmYes.addEventListener("click", confirmYesHandler);
+      weightInput.addEventListener("input", onWeightInput);
+      weightInput.addEventListener("change", onWeightInput);
+      longestInput.addEventListener("input", onLongestInput);
+      longestInput.addEventListener("change", onLongestInput);
+      unitMin.addEventListener("click", function () { setLongestUnit("분"); });
+      unitKm.addEventListener("click", function () { setLongestUnit("km"); });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          syncDay();
+          scheduleRollover();
+        }
+      });
+      window.addEventListener("pageshow", function () {
+        syncDay();
+        scheduleRollover();
+      });
+      window.addEventListener("focus", function () {
+        syncDay();
+        scheduleRollover();
+      });
+
+      /* ---------- copy progress (standalone PWA: no Jelly chat, copies a summary instead) ---------- */
+
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.top = "0";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (ok) resolve(); else reject(new Error("copy failed"));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+      }
+
+      var shareBtn = $("shareBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", function () {
+          syncDay();
+          var msg = "러닝 복귀 버튼 · " + heroLine.textContent + " · " + miniText.textContent;
+          copyText(msg).then(function () {
+            showToast("진행 상황을 복사했어요");
+          }, function () {
+            showToast("복사에 실패했어요");
+          });
+        });
+      }
+
+      /* ---------- service worker (offline shell) ---------- */
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        });
+      }
+
+      /* ---------- boot (never writes to localStorage on load) ---------- */
+
+      loadState();
+      render(false);
+      scheduleRollover();
+    })();
+  </script>
+</body>
+</html>

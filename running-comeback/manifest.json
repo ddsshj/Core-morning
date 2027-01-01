@@ -1,0 +1,25 @@
+{
+  "name": "러닝 복귀",
+  "short_name": "러닝 복귀",
+  "description": "6개월 24주 러닝 복귀 버튼 — 작은 시작도 완주로 쌓는 루틴.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7F9",
+  "theme_color": "#121417",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

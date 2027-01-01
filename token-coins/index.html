@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Coin Counter</title>
+  <meta name="description" content="작은 시작도 +1 코인으로 세는 카운터.">
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101114" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Coin Counter">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=1">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=1">
+  <style>
+    :root {
+      --ground: #F6F7F9;
+      --card: #FFFFFF;
+      --card-press: #EEF0F3;
+      --text: #111214;
+      --quiet: #555B64;
+      --key: #111214;
+      --gold-bg: #FBEEC4;
+      --gold-text: #6B4A00;
+      --danger: #B91C1C;
+      --toast-bg: #111214;
+      --toast-text: #FFFFFF;
+      --toast-btn-bg: #2E3239;
+      --toast-btn-text: #FFFFFF;
+      --toast-shadow: 0 8px 28px rgb(0 0 0 / .22);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ground: #101114;
+        --card: #1B1D22;
+        --card-press: #262930;
+        --text: #F4F5F7;
+        --quiet: #B6BAC4;
+        --key: #F4F5F7;
+        --gold-bg: rgb(252 211 77 / .16);
+        --gold-text: #FCD34D;
+        --danger: #FCA5A5;
+        --toast-bg: #F4F5F7;
+        --toast-text: #111214;
+        --toast-btn-bg: #D9DDE4;
+        --toast-btn-text: #111214;
+        --toast-shadow: 0 8px 28px rgb(0 0 0 / .55);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--ground);
+      color: var(--text);
+    }
+
+    body {
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      overflow-x: clip;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      text-align: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--key);
+      outline-offset: 2px;
+    }
+
+    .glyph {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top) + 12px) 12px calc(26px + env(safe-area-inset-bottom));
+      min-width: 0;
+    }
+
+    .layout {
+      min-width: 0;
+    }
+
+    /* ---- Hero: the total ---- */
+
+    .hero {
+      border-radius: 20px;
+      padding: 18px 20px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background-color: #14181F;
+      background-image:
+        radial-gradient(120% 135% at 88% 0%, rgb(251 191 36 / .30) 0%, rgb(251 191 36 / 0) 58%),
+        linear-gradient(140deg, #1D2836 0%, #14181F 52%, #261E10 100%);
+      color: #FFFFFF;
+      overflow: hidden;
+    }
+
+    .total {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      line-height: 1;
+      color: #FFFFFF;
+    }
+
+    .total-num {
+      display: inline-block;
+      font-size: clamp(56px, 17vw, 76px);
+      font-weight: 800;
+      line-height: .92;
+      letter-spacing: -0.035em;
+      color: #FFFFFF;
+      transform-origin: left bottom;
+    }
+
+    .total-unit {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: rgb(255 255 255 / .82);
+    }
+
+    .hero-sub {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: .005em;
+      color: rgb(255 255 255 / .82);
+      text-wrap: balance;
+    }
+
+    /* ---- The five +1 cards ---- */
+
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      min-width: 0;
+    }
+
+    .coin-card {
+      width: 100%;
+      min-height: 72px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 10px;
+      padding: 12px 14px 12px 18px;
+      border-radius: 20px;
+      background: var(--card);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .coin-card:active {
+      transform: scale(.97);
+      background-color: var(--card-press);
+    }
+
+    .txt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .desc {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.32;
+      color: var(--quiet);
+    }
+
+    .reward {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count {
+      display: inline-block;
+      min-width: 20px;
+      text-align: right;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      transform-origin: center bottom;
+    }
+
+    .plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pop-soft {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .pop {
+      animation: pop 240ms ease-out;
+    }
+
+    .pop-soft {
+      animation: pop-soft 200ms ease-out;
+    }
+
+    /* ---- Bottom row ---- */
+
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 4px 8px;
+      margin-top: 14px;
+    }
+
+    .checkin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .checkin:active {
+      transform: scale(.97);
+      background-color: var(--card-press);
+    }
+
+    .checkin .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .reset {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .reset:active {
+      transform: scale(.96);
+      opacity: .7;
+    }
+
+    .reset.armed {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .reset:focus-visible {
+      outline-color: var(--danger);
+    }
+
+    /* ---- Undo toast ---- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 54px;
+      max-width: calc(100vw - 24px);
+      padding: 5px 5px 5px 18px;
+      border-radius: 999px;
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      box-shadow: var(--toast-shadow);
+      white-space: nowrap;
+      animation: toast-in 180ms ease-out;
+    }
+
+    .toast.plain {
+      padding-right: 18px;
+    }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translate(-50%, 10px) scale(.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+
+    .toast-msg {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+      line-height: 1.2;
+    }
+
+    .toast-dot {
+      font-weight: 700;
+      opacity: .55;
+    }
+
+    .toast-undo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 60px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--toast-btn-bg);
+      color: var(--toast-btn-text);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      line-height: 1;
+      transition: transform 120ms ease-out;
+    }
+
+    .toast-undo:active {
+      transform: scale(.95);
+    }
+
+    .toast-undo:focus-visible {
+      outline: 2px solid var(--toast-text);
+      outline-offset: 1px;
+    }
+
+    /* ---- Wide ---- */
+
+    @media (min-width: 760px) {
+      .shell {
+        max-width: 900px;
+        padding: calc(env(safe-area-inset-top) + 28px) 24px calc(34px + env(safe-area-inset-bottom));
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .hero {
+        padding: 28px;
+        min-height: 0;
+      }
+
+      .total-num {
+        font-size: clamp(76px, 10vw, 96px);
+      }
+
+      .total-unit {
+        font-size: 24px;
+      }
+
+      .hero-sub {
+        margin-top: 12px;
+        font-size: 15px;
+      }
+
+      .cards {
+        margin-top: 0;
+        gap: 10px;
+      }
+
+      .coin-card {
+        min-height: 76px;
+        padding: 14px 18px 14px 22px;
+      }
+
+      .name {
+        font-size: 17px;
+      }
+
+      .desc {
+        font-size: 13.5px;
+      }
+
+      .foot {
+        margin-top: 18px;
+        gap: 14px;
+      }
+
+      .toast {
+        bottom: calc(28px + env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pop,
+      .pop-soft,
+      .toast {
+        animation: none;
+      }
+
+      .coin-card,
+      .checkin,
+      .reset,
+      .toast-undo {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="layout">
+      <section class="hero" aria-label="Total coins earned">
+        <div class="total" id="totalWrap" aria-live="polite" aria-atomic="true">
+          <span class="total-num" id="total">0</span><span class="total-unit" id="totalUnit">coins</span>
+        </div>
+        <p class="hero-sub">Jan 2–8 · No deductions · No broken streaks</p>
+      </section>
+
+      <section class="cards" aria-label="Add a coin">
+        <button type="button" class="coin-card" data-key="coin_start">
+          <span class="txt">
+            <span class="name">Started despite resistance</span>
+            <span class="desc">Even a 10-second start counts</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_start">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
+
+        <button type="button" class="coin-card" data-key="coin_switch">
+          <span class="txt">
+            <span class="name">Switched straight to next task</span>
+            <span class="desc">Clean transition, no drift</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_switch">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
+
+        <button type="button" class="coin-card" data-key="coin_stop">
+          <span class="txt">
+            <span class="name">Stopped TV / Reels / YouTube</span>
+            <span class="desc">Beat the scroll trap</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_stop">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
+
+        <button type="button" class="coin-card" data-key="coin_resume">
+          <span class="txt">
+            <span class="name">Resumed after a break</span>
+            <span class="desc">Zero guilt, just picked back up</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_resume">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
+
+        <button type="button" class="coin-card" data-key="coin_late">
+          <span class="txt">
+            <span class="name">Started late anyway</span>
+            <span class="desc">My day starts whenever I wake up</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_late">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <button type="button" class="checkin" id="shareBtn">
+        <span>Copy my total</span>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
+      </button>
+      <button type="button" class="reset" id="resetBtn">Reset all</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-msg" id="toastMsg">+1 coin</span>
+    <span class="toast-dot" id="toastDot" aria-hidden="true">·</span>
+    <button type="button" class="toast-undo" id="toastUndo">Undo</button>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var KEYS = ['coin_start', 'coin_switch', 'coin_stop', 'coin_resume', 'coin_late'];
+      var UNDO_MS = 5000;
+      var RESET_ARM_MS = 5000;
+      var UNDONE_MS = 1500;
+
+      /* ---- storage (never written on load) ---- */
+
+      function readRaw(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeRaw(key, value) {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch (e) { /* storage unavailable: the screen still counts for this visit */ }
+      }
+
+      function removeRaw(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) { /* ignore */ }
+      }
+
+      function parseCount(raw) {
+        if (typeof raw !== 'string') return 0;
+        var s = raw.trim();
+        if (!/^[0-9]+$/.test(s)) return 0;
+        var n = parseInt(s, 10);
+        return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+      }
+
+      /* ---- elements ---- */
+
+      var totalEl = document.getElementById('total');
+      var unitEl = document.getElementById('totalUnit');
+      var resetBtn = document.getElementById('resetBtn');
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toastMsg');
+      var toastDot = document.getElementById('toastDot');
+      var toastUndo = document.getElementById('toastUndo');
+
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.coin-card'));
+      var countEls = {};
+      var nameEls = {};
+      cards.forEach(function (btn) {
+        var k = btn.getAttribute('data-key');
+        countEls[k] = btn.querySelector('.count');
+        nameEls[k] = btn.querySelector('.name');
+      });
+
+      /* ---- state ---- */
+
+      var counts = {};
+      KEYS.forEach(function (k) {
+        counts[k] = parseCount(readRaw(k));
+      });
+
+      var pending = null;      // { type: 'tap', key } | { type: 'reset', snapshot }
+      var toastTimer = null;
+
+      /* ---- render ---- */
+
+      function replay(el, cls) {
+        el.classList.remove('pop', 'pop-soft');
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+
+      function renderCount(key, animCls) {
+        var el = countEls[key];
+        if (!el) return;
+        el.textContent = String(counts[key]);
+        if (animCls) replay(el, animCls);
+      }
+
+      function totalNow() {
+        return KEYS.reduce(function (sum, k) { return sum + counts[k]; }, 0);
+      }
+
+      function renderTotal(animCls) {
+        var total = totalNow();
+        totalEl.textContent = String(total);
+        unitEl.textContent = total === 1 ? 'coin' : 'coins';
+        if (animCls) replay(totalEl, animCls);
+      }
+
+      function renderAll(animCls) {
+        KEYS.forEach(function (k) { renderCount(k, animCls); });
+        renderTotal(animCls);
+      }
+
+      /* ---- toast ---- */
+
+      function hideToast() {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+        toast.hidden = true;
+        pending = null;
+      }
+
+      function showToast(message, withUndo) {
+        toastMsg.textContent = message;
+        toastUndo.hidden = !withUndo;
+        toastDot.hidden = !withUndo;
+        toast.classList.toggle('plain', !withUndo);
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(hideToast, UNDO_MS);
+      }
+
+      function showUndone() {
+        clearTimeout(toastTimer);
+        toastMsg.textContent = 'Taken back';
+        toastUndo.hidden = true;
+        toastDot.hidden = true;
+        toast.classList.add('plain');
+        toast.hidden = false;
+        toastTimer = setTimeout(hideToast, UNDONE_MS);
+      }
+
+      /* ---- +1 ---- */
+
+      function addCoin(key) {
+        if (!Object.prototype.hasOwnProperty.call(counts, key)) return;
+        disarmReset();
+        counts[key] += 1;
+        writeRaw(key, String(counts[key]));
+        renderCount(key, 'pop');
+        renderTotal('pop');
+        pending = { type: 'tap', key: key };
+        showToast('+1 coin', true);
+      }
+
+      cards.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          addCoin(btn.getAttribute('data-key'));
+        });
+      });
+
+      /* ---- Undo ---- */
+
+      toastUndo.addEventListener('click', function () {
+        if (!pending) {
+          hideToast();
+          return;
+        }
+        var action = pending;
+        pending = null;
+
+        if (action.type === 'tap') {
+          var k = action.key;
+          if (counts[k] > 0) {
+            counts[k] -= 1;
+            writeRaw(k, String(counts[k]));
+            renderCount(k, 'pop-soft');
+            renderTotal('pop-soft');
+          }
+        } else if (action.type === 'reset') {
+          var snap = action.snapshot;
+          KEYS.forEach(function (key) {
+            var raw = snap[key];
+            if (raw === null || raw === undefined) {
+              removeRaw(key);
+              counts[key] = 0;
+            } else {
+              writeRaw(key, raw);
+              counts[key] = parseCount(raw);
+            }
+          });
+          renderAll('pop-soft');
+        }
+
+        showUndone();
+      });
+
+      /* ---- Reset all: two taps inline, 5-second Undo ---- */
+
+      var resetArmed = false;
+      var resetArmTimer = null;
+
+      function setResetArmed(on) {
+        resetArmed = on;
+        resetBtn.classList.toggle('armed', on);
+        resetBtn.textContent = on ? 'Tap again to reset' : 'Reset all';
+        clearTimeout(resetArmTimer);
+        resetArmTimer = null;
+        if (on) resetArmTimer = setTimeout(function () { setResetArmed(false); }, RESET_ARM_MS);
+      }
+
+      function disarmReset() {
+        if (resetArmed) setResetArmed(false);
+      }
+
+      resetBtn.addEventListener('click', function () {
+        if (!resetArmed) {
+          setResetArmed(true);
+          return;
+        }
+        setResetArmed(false);
+
+        var snapshot = {};
+        KEYS.forEach(function (k) { snapshot[k] = readRaw(k); });
+
+        KEYS.forEach(function (k) {
+          counts[k] = 0;
+          writeRaw(k, '0');
+        });
+        renderAll('pop-soft');
+
+        pending = { type: 'reset', snapshot: snapshot };
+        showToast('All coins reset', true);
+      });
+
+      /* ---- Copy my total (standalone PWA: no Jelly chat, copies a summary instead) ---- */
+
+      function legacyCopy(text) {
+        return new Promise(function (resolve, reject) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            if (ok) resolve(); else reject(new Error('copy failed'));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        }
+        return legacyCopy(text);
+      }
+
+      var shareBtn = document.getElementById('shareBtn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          disarmReset();
+          var total = totalNow();
+          var parts = [];
+          KEYS.forEach(function (k) {
+            if (counts[k] > 0) parts.push(counts[k] + '× ' + (nameEls[k] ? nameEls[k].textContent : k));
+          });
+          var text = 'Coin Counter — ' + total + (total === 1 ? ' coin' : ' coins') +
+            (parts.length ? ' (' + parts.join(', ') + ')' : '') +
+            ' · Jan 2–8 · No deductions · No broken streaks';
+          copyText(text).then(function () {
+            showToast('Copied · ' + total + (total === 1 ? ' coin' : ' coins'), false);
+          }, function () {
+            showToast('Could not copy the total', false);
+          });
+        });
+      }
+
+      /* ---- service worker (offline shell) ---- */
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+        });
+      }
+
+      /* ---- first paint (reads only; writes nothing) ---- */
+
+      renderAll('');
+    })();
+  </script>
+</body>
+</html>
