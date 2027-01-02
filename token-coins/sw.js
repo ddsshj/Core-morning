@@ -1,4 +1,4 @@
-const CACHE_NAME = "token-coins-v5";
+const CACHE_NAME = "token-coins-v6";
 const ASSETS = [
   "./",
   "./index.html",
