@@ -1,20 +1,32 @@
 # Coin Counter
 
-작은 시작도 +1 코인으로 세는 7일 ADHD 실험 카운터 as a standalone offline-ready web app (PWA).
+작은 시작도 +1 코인으로 세는 ADHD 카운터 as a standalone offline-ready web app (PWA).
 
 Live: https://ddsshj.github.io/Core-morning/token-coins/
 
 ## What it does
-- Five +1 buttons: Started despite resistance / Switched straight to next task / Stopped TV·Reels·YouTube / Resumed after a break / Started late anyway.
-- Top hero shows **Today** (coins tapped today, day rolls over at 5:00 AM local) and **Total** (all coins, never reset), no deductions, no broken streaks.
-- Per-day counts live in `coin_day_YYYY-MM-DD` keys; the 5 category keys (`coin_start`/`coin_switch`/`coin_stop`/`coin_resume`/`coin_late`) are untouched and never reset automatically.
-- Undo on every tap, two-tap Reset all.
-- "Copy my total" copies the current total and counts to the clipboard (standalone replacement for the Pickle chat link).
+- **Hero**: **Today** (coins tapped today, logical day rolls over at 5:00 AM local) and **Total** (every coin, never reset). No deductions, no broken streaks.
+- **Action coins** (5 crisp +1 cards): Started despite resistance (Initiation) · Switched straight to next task (Transition) · Stopped TV·Reels·YouTube (Inhibitory control) · Resumed after a break (Recovery) · Started late anyway (Recovery).
+- **Recommitment coin**: the warm “I came back” card — returning after a hard stretch or a detour counts, and adds to Today & Total.
+- **More skills** (collapsible): Cognitive flexibility · Time management · Consistency. Together with the five above and the daily recognition coin, all 8 skills are earnable.
+- **Coin ceremony**: every tap raises a metallic enamel coin (tap to flip: front = type, skill, lifetime coin number; back = engraved date + one of 8 rotating phrases). Soft Web Audio clink, short vibration (where supported), 5-second Undo inside the sheet and in the toast after closing.
+- **Medallion Cabinet**: 9 cumulative-day medallions (1 · 7 · 14 · 30 · 60 · 90 · 180 · 270 · 365 days) — earned by cumulative days, never taken away by a missed day. Tap an earned medallion to flip it, write a short reflection (`coin_note_<id>`), **Share card** (PNG drawn on canvas, no network) or **Copy text**.
+- **Daily Meeting** (collapsible, optional): three 2-minute prompts saved per day (`coin_meeting_YYYY-MM-DD`) with an optional one-a-day “Collect recognition coin”.
+- **Reset all** opens an in-page confirmation: resetting counts keeps past days and earned medallions; a second explicit step can erase everything. Either way there is a 5-second Undo.
+- **Sound on/off** toggle in the footer; **House rules** footnote (coins never taken away, missed days never erase progress, no monetary value, no loot boxes, rest and meals are free, returning is an achievement, honesty > count).
+
+## Storage keys
+- Counts: `coin_start`, `coin_switch`, `coin_stop`, `coin_resume`, `coin_late`, `coin_recommit`, `coin_flex`, `coin_time`, `coin_consistency`, `coin_daily` (plain integer strings).
+- Per-day: `coin_day_YYYY-MM-DD` (all coins that logical day), plus `coin_day_index` (list of days seen).
+- Milestones: `coin_earned_milestones` (JSON `{ "<id>": { "date": "YYYY-MM-DD" } }`), reflections `coin_note_<milestoneId>`.
+- Daily Meeting: `coin_meeting_YYYY-MM-DD` (JSON `{ r1, r2, r3, claimed }`).
+- Preference: `coin_sound` (`"1"`/`"0"`, default on).
+- Nothing is written on page load; saved values are only added on taps.
 
 ## Add to Home Screen (iPhone)
 1. Open the live URL in **Safari**.
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v4`, next `token-coins-v5`) and the `?v=` query on icons.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v5`, next `token-coins-v6`) and the `?v=` query on icons.
 This service worker only clears and looks up its own `token-coins-` cache.

@@ -17,21 +17,35 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=1">
   <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=1">
   <style>
+    /* Coin Counter — a pocket coin tray.
+       Could be: a chalk tally on a café napkin; a brass change tray on a dark table; a felt medal case.
+       Chosen: a quiet felt medal case with warm metallic enamel coins. The ground stays calm
+       (#F6F7F9 by day, #101114 by night) so the five action cards read at a glance and each coin
+       reveal feels like a small ceremony. */
+
     :root {
       --ground: #F6F7F9;
       --card: #FFFFFF;
       --card-press: #EEF0F3;
+      --sheet: #FFFFFF;
+      --sheet-2: #F0F2F5;
       --text: #111214;
       --quiet: #555B64;
       --key: #111214;
+      --line: rgb(17 18 20 / .10);
       --gold-bg: #FBEEC4;
       --gold-text: #6B4A00;
       --danger: #B91C1C;
+      --danger-solid: #B91C1C;
+      --green-ink: #14532D;
+      --green-bg: #DCFCE7;
+      --overlay: rgb(10 12 16 / .58);
       --toast-bg: #111214;
       --toast-text: #FFFFFF;
       --toast-btn-bg: #2E3239;
       --toast-btn-text: #FFFFFF;
       --toast-shadow: 0 8px 28px rgb(0 0 0 / .22);
+      --sheet-shadow: 0 -12px 40px rgb(0 0 0 / .28);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -39,17 +53,24 @@
         --ground: #101114;
         --card: #1B1D22;
         --card-press: #262930;
+        --sheet: #1B1D22;
+        --sheet-2: #252830;
         --text: #F4F5F7;
         --quiet: #B6BAC4;
         --key: #F4F5F7;
+        --line: rgb(255 255 255 / .12);
         --gold-bg: rgb(252 211 77 / .16);
         --gold-text: #FCD34D;
         --danger: #FCA5A5;
+        --green-ink: #86EFAC;
+        --green-bg: rgb(34 197 94 / .16);
+        --overlay: rgb(0 0 0 / .68);
         --toast-bg: #F4F5F7;
         --toast-text: #111214;
         --toast-btn-bg: #D9DDE4;
         --toast-btn-text: #111214;
         --toast-shadow: 0 8px 28px rgb(0 0 0 / .55);
+        --sheet-shadow: 0 -12px 40px rgb(0 0 0 / .6);
       }
     }
 
@@ -103,9 +124,19 @@
     }
 
     button:focus-visible,
-    a:focus-visible {
+    a:focus-visible,
+    summary:focus-visible,
+    [tabindex]:focus-visible {
       outline: 2px solid var(--key);
       outline-offset: 2px;
+    }
+
+    summary {
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
     }
 
     .glyph {
@@ -128,8 +159,21 @@
     }
 
     .layout {
+      display: flex;
+      flex-direction: column;
       min-width: 0;
     }
+
+    .col-left,
+    .col-right {
+      display: contents;
+    }
+
+    .hero { order: 1; min-width: 0; }
+    .cards { order: 2; }
+    .more-skills { order: 3; }
+    .cabinet-preview { order: 4; }
+    .meeting { order: 5; }
 
     /* ---- Hero: today + total ---- */
 
@@ -221,7 +265,7 @@
       text-wrap: balance;
     }
 
-    /* ---- The five +1 cards ---- */
+    /* ---- Main coin cards ---- */
 
     .cards {
       display: flex;
@@ -274,6 +318,11 @@
       color: var(--quiet);
     }
 
+    .skill {
+      font-weight: 800;
+      color: var(--quiet);
+    }
+
     .reward {
       display: flex;
       align-items: center;
@@ -308,24 +357,312 @@
       letter-spacing: .01em;
     }
 
-    @keyframes pop {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.22); }
-      100% { transform: scale(1); }
+    /* ---- Recommitment coin: warm welcome chip ---- */
+
+    .coin-card.recommit {
+      background: linear-gradient(135deg, #8F3D22 0%, #6C2514 100%);
+      color: #FFF7EC;
+      box-shadow: inset 0 0 0 1px rgb(255 226 196 / .28);
     }
 
-    @keyframes pop-soft {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.1); }
-      100% { transform: scale(1); }
+    .coin-card.recommit:active {
+      background: linear-gradient(135deg, #7A321B 0%, #551A0C 100%);
     }
 
-    .pop {
-      animation: pop 240ms ease-out;
+    .coin-card.recommit .name {
+      color: #FFF7EC;
     }
 
-    .pop-soft {
-      animation: pop-soft 200ms ease-out;
+    .coin-card.recommit .desc,
+    .coin-card.recommit .skill {
+      color: #FFE2C4;
+    }
+
+    .coin-card.recommit .count {
+      color: #FFF7EC;
+    }
+
+    .coin-card.recommit .plus {
+      background: #FFF1DC;
+      color: #7A2C12;
+    }
+
+    .coin-card.recommit:focus-visible {
+      outline-color: #FFF1DC;
+    }
+
+    /* ---- More skills (collapsible) ---- */
+
+    .more-skills {
+      margin-top: 8px;
+      background: var(--card);
+      border-radius: 20px;
+      min-width: 0;
+    }
+
+    .more-skills > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .more-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
+    .chev {
+      margin-left: auto;
+      width: 18px;
+      height: 18px;
+      color: var(--quiet);
+      transition: transform 160ms ease-out;
+    }
+
+    details[open] > summary .chev {
+      transform: rotate(90deg);
+    }
+
+    .more-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 0 8px 8px;
+    }
+
+    .more-list .coin-card {
+      min-height: 64px;
+      border-radius: 16px;
+      background: var(--sheet-2);
+      padding: 10px 12px 10px 16px;
+    }
+
+    .more-list .coin-card:active {
+      background: var(--card-press);
+    }
+
+    .more-list .coin-card .name {
+      font-size: 15px;
+    }
+
+    .more-note {
+      margin: 0;
+      padding: 0 18px 14px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--quiet);
+    }
+
+    /* ---- Cabinet preview card ---- */
+
+    .cabinet-preview {
+      margin-top: 12px;
+      width: 100%;
+      min-height: 76px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      column-gap: 10px;
+      padding: 12px 14px 12px 18px;
+      border-radius: 20px;
+      background: var(--card);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .cabinet-preview:active {
+      transform: scale(.98);
+      background: var(--card-press);
+    }
+
+    .cab-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .cab-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+    }
+
+    .cab-sub {
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .cab-dots {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .cab-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: transparent;
+      box-shadow: inset 0 0 0 1.5px var(--line);
+    }
+
+    .cab-dot.on {
+      background: var(--dot, #EDB94E);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4), 0 0 0 1px rgb(0 0 0 / .06);
+    }
+
+    /* ---- Daily meeting (collapsible) ---- */
+
+    .meeting {
+      margin-top: 8px;
+      background: var(--card);
+      border-radius: 20px;
+      min-width: 0;
+    }
+
+    .meeting > summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 60px;
+      padding: 10px 16px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .meet-txt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .meet-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .meet-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--quiet);
+    }
+
+    .meet-status {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--sheet-2);
+      color: var(--quiet);
+      line-height: 1.1;
+    }
+
+    .meet-body {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meet-intro {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--quiet);
+    }
+
+    .q {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .q-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.005em;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 52px;
+      resize: vertical;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--sheet-2);
+      color: var(--text);
+      font-family: Pretendard, system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    textarea::placeholder {
+      color: var(--quiet);
+      opacity: .85;
+    }
+
+    textarea:focus-visible {
+      outline: 2px solid var(--key);
+      outline-offset: 1px;
+    }
+
+    .claim {
+      min-height: 50px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--key);
+      color: var(--sheet);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .claim:active {
+      transform: scale(.97);
+    }
+
+    .claim:disabled {
+      background: var(--sheet-2);
+      color: var(--quiet);
+      cursor: default;
+    }
+
+    .claim-note {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--quiet);
+      text-align: center;
     }
 
     /* ---- Bottom row ---- */
@@ -335,7 +672,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 4px 8px;
+      gap: 6px 8px;
       margin-top: 14px;
     }
 
@@ -366,12 +703,37 @@
       height: 18px;
     }
 
+    .sound {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .sound:active {
+      transform: scale(.96);
+      background: var(--card-press);
+    }
+
+    .sound .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
     .reset {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
-      padding: 0 10px;
+      padding: 0 12px;
       border-radius: 12px;
       font-size: 13px;
       font-weight: 600;
@@ -384,13 +746,57 @@
       opacity: .7;
     }
 
-    .reset.armed {
-      color: var(--danger);
-      font-weight: 800;
-    }
-
     .reset:focus-visible {
       outline-color: var(--danger);
+    }
+
+    .rules {
+      flex-basis: 100%;
+      margin-top: 4px;
+      background: transparent;
+      border-radius: 16px;
+    }
+
+    .rules > summary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 0 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--quiet);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .rules > summary .chev {
+      margin-left: 0;
+      width: 15px;
+      height: 15px;
+    }
+
+    .rules-body {
+      padding: 2px 12px 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--quiet);
+    }
+
+    .rules-body ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rules-note {
+      margin: 10px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
     }
 
     /* ---- Undo toast ---- */
@@ -400,7 +806,7 @@
       left: 50%;
       bottom: calc(16px + env(safe-area-inset-bottom));
       transform: translateX(-50%);
-      z-index: 100;
+      z-index: 150;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -462,6 +868,663 @@
       outline-offset: 1px;
     }
 
+    @keyframes pop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes pop-soft {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .pop {
+      animation: pop 240ms ease-out;
+    }
+
+    .pop-soft {
+      animation: pop-soft 200ms ease-out;
+    }
+
+    /* ---- Overlays & sheets ---- */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: var(--overlay);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100vh - 20px);
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--sheet);
+      color: var(--text);
+      border-radius: 28px 28px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--sheet-shadow);
+      animation: sheet-up 260ms cubic-bezier(.2,.8,.25,1);
+      min-width: 0;
+    }
+
+    @keyframes sheet-up {
+      from { transform: translateY(26px); opacity: .5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes sheet-in {
+      from { transform: translateY(14px) scale(.98); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+
+    .btn-ghost,
+    .btn-solid {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+      min-width: 0;
+    }
+
+    .btn-ghost {
+      background: var(--sheet-2);
+      color: var(--text);
+    }
+
+    .btn-solid {
+      background: var(--key);
+      color: var(--sheet);
+    }
+
+    .btn-solid.danger {
+      background: var(--danger-solid);
+      color: #FFFFFF;
+    }
+
+    .btn-ghost:active,
+    .btn-solid:active {
+      transform: scale(.96);
+    }
+
+    .sheet-x {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--sheet-2);
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .sheet-x:active {
+      transform: scale(.94);
+    }
+
+    /* ---- The 3D coin ---- */
+
+    .cer-type {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: var(--text);
+      opacity: .82;
+      text-align: center;
+    }
+
+    .cer-title {
+      margin: 4px 0 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      text-align: center;
+      text-wrap: balance;
+    }
+
+    .coin-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 0 10px;
+      min-height: 208px;
+    }
+
+    .coin-stage::before {
+      content: "";
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: var(--c-mid, #EDB94E);
+      opacity: .26;
+      filter: blur(34px);
+      pointer-events: none;
+    }
+
+    .coin3d {
+      position: relative;
+      z-index: 1;
+      width: 176px;
+      height: 176px;
+      perspective: 900px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .coin3d-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 620ms cubic-bezier(.2,.78,.25,1);
+    }
+
+    .coin3d.flipped .coin3d-inner {
+      transform: rotateY(180deg);
+    }
+
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      color: var(--ink, #2A1A00);
+      background:
+        radial-gradient(circle at 34% 28%, rgb(255 255 255 / .78) 0%, rgb(255 255 255 / 0) 44%),
+        radial-gradient(circle at 50% 50%, var(--c-light, #FFE7A2) 0%, var(--c-mid, #EDB94E) 62%, var(--c-dark, #A9771E) 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / .35),
+        inset 0 8px 16px rgb(255 255 255 / .32),
+        inset 0 -12px 20px rgb(0 0 0 / .26),
+        0 16px 28px rgb(0 0 0 / .28);
+    }
+
+    .coin-back {
+      transform: rotateY(180deg);
+    }
+
+    .coin-face::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      border: 6px solid var(--enamel, #D97706);
+      opacity: .94;
+      pointer-events: none;
+    }
+
+    .coin-rim {
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1.5px solid rgb(255 255 255 / .4);
+      pointer-events: none;
+    }
+
+    .coin-emblem {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      margin-bottom: 3px;
+    }
+
+    .coin-emblem.star {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .coin-type {
+      position: relative;
+      max-width: 104px;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      opacity: .86;
+    }
+
+    .coin-skill {
+      position: relative;
+      margin-top: 4px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      max-width: 106px;
+    }
+
+    .coin-ord {
+      position: relative;
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .03em;
+      opacity: .78;
+    }
+
+    .coin-date {
+      position: relative;
+      font-family: "Bodoni Moda", Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.1;
+      opacity: .92;
+    }
+
+    .coin-phrase {
+      position: relative;
+      margin-top: 7px;
+      font-family: Hahmlet, Georgia, serif;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.32;
+      max-width: 104px;
+      letter-spacing: -0.005em;
+    }
+
+    .coin-mark {
+      position: relative;
+      margin-top: 6px;
+      font-size: 10px;
+      opacity: .7;
+      line-height: 1;
+    }
+
+    .coin-glow .coin-face {
+      box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / .35),
+        inset 0 8px 16px rgb(255 255 255 / .32),
+        inset 0 -12px 20px rgb(0 0 0 / .26),
+        0 16px 28px rgb(0 0 0 / .28),
+        0 0 30px rgb(167 243 208 / .55);
+    }
+
+    .coin-stage.rising .coin3d {
+      animation: coin-rise 560ms cubic-bezier(.18,.8,.28,1) both;
+    }
+
+    @keyframes coin-rise {
+      0% { transform: translateY(54px) scale(.66); opacity: 0; }
+      62% { transform: translateY(-8px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .coin-sheen {
+      position: absolute;
+      z-index: 2;
+      width: 176px;
+      height: 176px;
+      border-radius: 50%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .coin-sheen::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -80%;
+      width: 55%;
+      height: 140%;
+      background: linear-gradient(100deg, rgb(255 255 255 / 0) 0%, rgb(255 255 255 / .55) 50%, rgb(255 255 255 / 0) 100%);
+      transform: skewX(-18deg);
+      opacity: 0;
+    }
+
+    .coin-stage.rising .coin-sheen::after {
+      animation: sheen-sweep 900ms ease-out 180ms 1;
+    }
+
+    @keyframes sheen-sweep {
+      0% { left: -80%; opacity: 0; }
+      20% { opacity: 1; }
+      100% { left: 130%; opacity: 0; }
+    }
+
+    .cer-hint {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--quiet);
+      text-align: center;
+    }
+
+    .cer-unlock {
+      margin: 12px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .cer-unlock .glyph {
+      width: 18px;
+      height: 18px;
+    }
+
+    .cer-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .cer-actions > button {
+      flex: 1 1 0;
+    }
+
+    .cer-actions > .btn-solid {
+      flex: 1.4 1 0;
+    }
+
+    /* ---- Medallion cabinet ---- */
+
+    .cab-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cab-head-txt {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .cab-head h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .cab-stat {
+      margin: 4px 0 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--quiet);
+    }
+
+    .med-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .med {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 118px;
+      padding: 12px 4px 9px;
+      border-radius: 16px;
+      background: var(--sheet-2);
+      color: var(--text);
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .med:active {
+      transform: scale(.96);
+    }
+
+    .med-ring {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink, #1B2230);
+      background:
+        radial-gradient(circle at 34% 28%, rgb(255 255 255 / .8) 0%, rgb(255 255 255 / 0) 46%),
+        radial-gradient(circle at 50% 50%, var(--c-light, #FFFFFF) 0%, var(--c-mid, #D5DAE3) 62%, var(--c-dark, #7C8798) 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / .32),
+        inset 0 4px 8px rgb(255 255 255 / .3),
+        inset 0 -6px 10px rgb(0 0 0 / .24),
+        0 6px 12px rgb(0 0 0 / .2);
+      flex-shrink: 0;
+    }
+
+    .med-ring::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 3px solid var(--enamel, #94A3B8);
+      pointer-events: none;
+    }
+
+    .med-star {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+      stroke: none;
+    }
+
+    .med.locked .med-ring {
+      filter: grayscale(.9);
+      opacity: .45;
+    }
+
+    .med.locked {
+      color: var(--quiet);
+    }
+
+    .med-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      text-align: center;
+    }
+
+    .med-prog {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--quiet);
+      text-align: center;
+    }
+
+    .med.unlocked .med-prog {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .med.selected {
+      background: var(--card-press);
+      box-shadow: inset 0 0 0 2px var(--key);
+    }
+
+    .cab-note {
+      margin: 14px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--quiet);
+    }
+
+    .med-detail {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--line);
+    }
+
+    .med-detail-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .med-detail-title {
+      margin: 0;
+      flex: 1 1 auto;
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .med-stage {
+      min-height: 196px;
+      padding-top: 12px;
+    }
+
+    .med3d {
+      width: 164px;
+      height: 164px;
+    }
+
+    .med-sheen {
+      width: 164px;
+      height: 164px;
+    }
+
+    .med-back-line {
+      font-family: Hahmlet, Georgia, serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.3;
+      max-width: 108px;
+      margin-top: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .med-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .med-actions button {
+      min-height: 46px;
+      padding: 0 6px;
+      font-size: 13.5px;
+      border-radius: 999px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 120ms ease-out;
+    }
+
+    .med-actions button:active {
+      transform: scale(.96);
+    }
+
+    .med-plain {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--sheet-2);
+      border: 1.5px solid var(--line);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      text-align: left;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+      overflow-wrap: anywhere;
+    }
+
+    .med-status {
+      margin: 10px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--green-ink, #14532D);
+      text-align: center;
+    }
+
+    /* ---- Reset modal ---- */
+
+    .reset-sheet h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .reset-body {
+      margin: 8px 0 0;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--quiet);
+    }
+
+    .wipe-link {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--danger);
+      text-align: center;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     /* ---- Wide ---- */
 
     @media (min-width: 760px) {
@@ -473,13 +1536,37 @@
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        gap: 16px;
-        align-items: stretch;
+        column-gap: 16px;
+        align-items: start;
+      }
+
+      .col-left,
+      .col-right {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
       }
 
       .hero {
         padding: 28px;
         min-height: 0;
+      }
+
+      .cards {
+        margin-top: 0;
+        gap: 10px;
+      }
+
+      .more-skills {
+        margin-top: 10px;
+      }
+
+      .cabinet-preview {
+        margin-top: 14px;
+      }
+
+      .meeting {
+        margin-top: 10px;
       }
 
       .stat-label {
@@ -499,11 +1586,6 @@
         font-size: 15px;
       }
 
-      .cards {
-        margin-top: 0;
-        gap: 10px;
-      }
-
       .coin-card {
         min-height: 76px;
         padding: 14px 18px 14px 22px;
@@ -519,23 +1601,46 @@
 
       .foot {
         margin-top: 18px;
-        gap: 14px;
+        gap: 12px;
       }
 
       .toast {
         bottom: calc(28px + env(safe-area-inset-bottom));
+      }
+
+      .overlay {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .sheet {
+        border-radius: 28px;
+        animation: sheet-in 220ms ease-out;
+        padding-bottom: 20px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .pop,
       .pop-soft,
-      .toast {
+      .toast,
+      .sheet {
+        animation: none;
+      }
+
+      .coin3d-inner,
+      .chev {
+        transition: none;
+      }
+
+      .coin-stage.rising .coin3d,
+      .coin-stage.rising .coin-sheen::after {
         animation: none;
       }
 
       .coin-card,
       .checkin,
+      .sound,
       .reset,
       .toast-undo {
         transition: none;
@@ -547,11 +1652,26 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="glyph-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></symbol>
+      <symbol id="ic-chevron" viewBox="0 0 24 24"><polyline points="9 5 16 12 9 19"></polyline></symbol>
+      <symbol id="ic-flag" viewBox="0 0 24 24"><path d="M5 21V4"></path><path d="M5 5h11l-2 4 2 4H5"></path></symbol>
+      <symbol id="ic-next" viewBox="0 0 24 24"><polyline points="5 6 11 12 5 18"></polyline><polyline points="13 6 19 12 13 18"></polyline></symbol>
+      <symbol id="ic-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><rect x="9" y="9" width="6" height="6" rx="1"></rect></symbol>
+      <symbol id="ic-resume" viewBox="0 0 24 24"><polyline points="4 4 4 10 10 10"></polyline><path d="M4.6 15a8 8 0 1 0 2.1-8.3L4 9.5"></path></symbol>
+      <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></symbol>
+      <symbol id="ic-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9"></path><path d="M16 7l3 3"></path></symbol>
+      <symbol id="ic-flex" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></symbol>
+      <symbol id="ic-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 13V9"></path><path d="M9 2h6"></path></symbol>
+      <symbol id="ic-repeat" viewBox="0 0 24 24"><polyline points="17 2 21 6 17 10"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 22 3 18 7 14"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></symbol>
+      <symbol id="ic-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"></path></symbol>
+      <symbol id="ic-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"></circle><path d="M8.5 9.5L6 3h4l2 5 2-5h4l-2.5 6.5"></path></symbol>
+      <symbol id="ic-sound-on" viewBox="0 0 24 24"><polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9"></polygon><path d="M16.5 8.5a5 5 0 0 1 0 7"></path><path d="M19 6a8.5 8.5 0 0 1 0 12"></path></symbol>
+      <symbol id="ic-sound-off" viewBox="0 0 24 24"><polygon points="4 9 8 9 13 5 13 19 8 15 4 15 4 9"></polygon><line x1="17" y1="9" x2="22" y2="15"></line><line x1="22" y1="9" x2="17" y2="15"></line></symbol>
     </defs>
   </svg>
 
   <main class="shell">
     <div class="layout">
+      <div class="col col-left">
       <section class="hero" aria-label="Today and total coins earned">
         <div class="hero-stats" aria-live="polite">
           <div class="stat stat-today">
@@ -568,14 +1688,64 @@
             </div>
           </div>
         </div>
-        <p class="hero-sub">Jan 2–8 · No deductions · No broken streaks</p>
+        <p class="hero-sub">No deductions · No broken streaks · Every return counts</p>
       </section>
 
+
+      <button type="button" class="cabinet-preview" id="openCabinet" aria-label="Open the medallion cabinet">
+        <span class="cab-text">
+          <span class="cab-title">Medallion Cabinet</span>
+          <span class="cab-sub" id="cabSub">0 days · 0 of 9 earned</span>
+        </span>
+        <span class="cab-dots" aria-hidden="true">
+          <span class="cab-dot" data-med-dot="m_first"></span>
+          <span class="cab-dot" data-med-dot="m_week"></span>
+          <span class="cab-dot" data-med-dot="m_build"></span>
+          <span class="cab-dot" data-med-dot="m_month"></span>
+          <span class="cab-dot" data-med-dot="m_persist"></span>
+          <span class="cab-dot" data-med-dot="m_quarter"></span>
+          <span class="cab-dot" data-med-dot="m_half"></span>
+          <span class="cab-dot" data-med-dot="m_endure"></span>
+          <span class="cab-dot" data-med-dot="m_year"></span>
+        </span>
+        <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
+      </button>
+
+      <details class="meeting" id="meeting">
+        <summary>
+          <span class="meet-txt">
+            <span class="meet-title">Daily Meeting</span>
+            <span class="meet-sub">2 minutes · optional</span>
+          </span>
+          <span class="meet-status" id="meetStatus">Optional</span>
+          <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
+        </summary>
+        <div class="meet-body">
+          <p class="meet-intro">A quiet two-minute check-in with yourself. No wrong answers, and skipping is fine.</p>
+          <label class="q" for="mq1">
+            <span class="q-label">What resistance did I overcome today?</span>
+            <textarea id="mq1" rows="2" placeholder="Even a tiny one…"></textarea>
+          </label>
+          <label class="q" for="mq2">
+            <span class="q-label">What did I do that my future self will appreciate?</span>
+            <textarea id="mq2" rows="2" placeholder="Anything at all…"></textarea>
+          </label>
+          <label class="q" for="mq3">
+            <span class="q-label">What commitment am I making for tomorrow?</span>
+            <textarea id="mq3" rows="2" placeholder="One small promise…"></textarea>
+          </label>
+          <button type="button" class="claim" id="claimBtn">Collect recognition coin</button>
+          <p class="claim-note" id="claimNote">One recognition coin a day, only if it helps.</p>
+        </div>
+      </details>
+      </div>
+
+      <div class="col col-right">
       <section class="cards" aria-label="Add a coin">
         <button type="button" class="coin-card" data-key="coin_start">
           <span class="txt">
             <span class="name">Started despite resistance</span>
-            <span class="desc">Even a 10-second start counts</span>
+            <span class="desc"><span class="skill">Initiation</span> · Even a 10-second start counts</span>
           </span>
           <span class="reward">
             <span class="count" data-count="coin_start">0</span>
@@ -586,7 +1756,7 @@
         <button type="button" class="coin-card" data-key="coin_switch">
           <span class="txt">
             <span class="name">Switched straight to next task</span>
-            <span class="desc">Clean transition, no drift</span>
+            <span class="desc"><span class="skill">Transition</span> · Clean transition, no drift</span>
           </span>
           <span class="reward">
             <span class="count" data-count="coin_switch">0</span>
@@ -597,7 +1767,7 @@
         <button type="button" class="coin-card" data-key="coin_stop">
           <span class="txt">
             <span class="name">Stopped TV / Reels / YouTube</span>
-            <span class="desc">Beat the scroll trap</span>
+            <span class="desc"><span class="skill">Inhibitory control</span> · Beat the scroll trap</span>
           </span>
           <span class="reward">
             <span class="count" data-count="coin_stop">0</span>
@@ -608,7 +1778,7 @@
         <button type="button" class="coin-card" data-key="coin_resume">
           <span class="txt">
             <span class="name">Resumed after a break</span>
-            <span class="desc">Zero guilt, just picked back up</span>
+            <span class="desc"><span class="skill">Recovery</span> · Zero guilt, just picked back up</span>
           </span>
           <span class="reward">
             <span class="count" data-count="coin_resume">0</span>
@@ -619,14 +1789,70 @@
         <button type="button" class="coin-card" data-key="coin_late">
           <span class="txt">
             <span class="name">Started late anyway</span>
-            <span class="desc">My day starts whenever I wake up</span>
+            <span class="desc"><span class="skill">Recovery</span> · My day starts whenever I wake up</span>
           </span>
           <span class="reward">
             <span class="count" data-count="coin_late">0</span>
             <span class="plus">+1</span>
           </span>
         </button>
+
+        <button type="button" class="coin-card recommit" data-key="coin_recommit">
+          <span class="txt">
+            <span class="name">I came back</span>
+            <span class="desc"><span class="skill">Recommitment</span> · Returned after a hard stretch or a detour</span>
+          </span>
+          <span class="reward">
+            <span class="count" data-count="coin_recommit">0</span>
+            <span class="plus">+1</span>
+          </span>
+        </button>
       </section>
+
+      <details class="more-skills" id="moreSkills">
+        <summary>
+          <span>More skills</span>
+          <span class="more-hint">3 more ways to count</span>
+          <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
+        </summary>
+        <div class="more-list">
+          <button type="button" class="coin-card" data-key="coin_flex">
+            <span class="txt">
+              <span class="name">Adjusted when plans shifted</span>
+              <span class="desc"><span class="skill">Cognitive flexibility</span> · Changed the plan without shame</span>
+            </span>
+            <span class="reward">
+              <span class="count" data-count="coin_flex">0</span>
+              <span class="plus">+1</span>
+            </span>
+          </button>
+
+          <button type="button" class="coin-card" data-key="coin_time">
+            <span class="txt">
+              <span class="name">Gave a task a time box</span>
+              <span class="desc"><span class="skill">Time management</span> · Decided when to stop, then stopped</span>
+            </span>
+            <span class="reward">
+              <span class="count" data-count="coin_time">0</span>
+              <span class="plus">+1</span>
+            </span>
+          </button>
+
+          <button type="button" class="coin-card" data-key="coin_consistency">
+            <span class="txt">
+              <span class="name">Showed up again, even a little</span>
+              <span class="desc"><span class="skill">Consistency</span> · Boring repetition still counts</span>
+            </span>
+            <span class="reward">
+              <span class="count" data-count="coin_consistency">0</span>
+              <span class="plus">+1</span>
+            </span>
+          </button>
+        </div>
+        <p class="more-note">All 8 skills live here: Inhibitory control also covers delayed gratification, and Recovery spans “Resumed” and “Started late”.</p>
+      </details>
+
+      </div>
     </div>
 
     <footer class="foot">
@@ -634,7 +1860,29 @@
         <span>Copy my total</span>
         <svg class="glyph" aria-hidden="true"><use href="#glyph-arrow-right"></use></svg>
       </button>
+      <button type="button" class="sound" id="soundBtn" aria-pressed="true">
+        <svg class="glyph" aria-hidden="true"><use id="soundIconUse" href="#ic-sound-on"></use></svg>
+        <span id="soundLabel">Sound on</span>
+      </button>
       <button type="button" class="reset" id="resetBtn">Reset all</button>
+      <details class="rules" id="rules">
+        <summary>
+          <span>House rules</span>
+          <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
+        </summary>
+        <div class="rules-body">
+          <ul>
+            <li>Coins are never taken away.</li>
+            <li>A missed day never erases progress.</li>
+            <li>Coins have no monetary value.</li>
+            <li>No loot boxes, no random rewards.</li>
+            <li>Rest and meals don’t need to be earned.</li>
+            <li>Returning after a setback is an achievement.</li>
+            <li>Honesty matters more than the count.</li>
+          </ul>
+          <p class="rules-note">Inspired by recovery coin traditions · these are custom tokens, not official AA/NA awards, and not ADHD treatment.</p>
+        </div>
+      </details>
     </footer>
   </main>
 
@@ -644,15 +1892,231 @@
     <button type="button" class="toast-undo" id="toastUndo">Undo</button>
   </div>
 
+  <!-- Coin ceremony -->
+  <div class="overlay" id="ceremony" hidden>
+    <div class="sheet cer-sheet" id="cerSheet" role="dialog" aria-modal="true" aria-labelledby="cerTitle" tabindex="-1">
+      <span class="cer-type" id="cerType">Action Coin</span>
+      <h2 class="cer-title" id="cerTitle">Started despite resistance</h2>
+      <div class="coin-stage" id="coinStage">
+        <div class="coin3d" id="cerCoin" role="button" tabindex="0" aria-label="Flip the coin" aria-pressed="false">
+          <div class="coin3d-inner">
+            <div class="coin-face coin-front">
+              <span class="coin-rim" aria-hidden="true"></span>
+              <svg class="coin-emblem" aria-hidden="true"><use id="cerEmblemUse" href="#ic-flag"></use></svg>
+              <span class="coin-type" id="cerFrontType">Action Coin</span>
+              <span class="coin-skill" id="cerFrontSkill">Initiation</span>
+              <span class="coin-ord" id="cerOrd">#1</span>
+            </div>
+            <div class="coin-face coin-back">
+              <span class="coin-rim" aria-hidden="true"></span>
+              <span class="coin-date" id="cerDate">JAN 02, 2027</span>
+              <span class="coin-phrase" id="cerPhrase">Just for today.</span>
+              <span class="coin-mark" aria-hidden="true">✦</span>
+            </div>
+          </div>
+        </div>
+        <span class="coin-sheen" aria-hidden="true"></span>
+      </div>
+      <p class="cer-hint" id="cerHint">Tap the coin to flip it</p>
+      <div class="cer-unlock" id="cerUnlock" hidden>
+        <svg class="glyph" aria-hidden="true"><use href="#ic-medal"></use></svg>
+        <span id="cerUnlockText">New medallion unlocked</span>
+      </div>
+      <div class="cer-actions">
+        <button type="button" class="btn-ghost" id="cerUndo">Undo</button>
+        <button type="button" class="btn-solid" id="cerKeep">Keep it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medallion cabinet -->
+  <div class="overlay" id="cabinet" hidden>
+    <div class="sheet cab-sheet" id="cabSheet" role="dialog" aria-modal="true" aria-labelledby="cabTitle" tabindex="-1">
+      <div class="cab-head">
+        <div class="cab-head-txt">
+          <h2 id="cabTitle">Medallion Cabinet</h2>
+          <p class="cab-stat" id="cabStat">Cumulative days: 0 · 0 of 9 earned</p>
+        </div>
+        <button type="button" class="sheet-x" id="cabClose" aria-label="Close cabinet">×</button>
+      </div>
+
+      <div class="med-grid" id="medGrid">
+        <button type="button" class="med locked" data-med="m_first" aria-label="First Commitment">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">First Commitment</span>
+          <span class="med-prog">0 / 1 day</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_week" aria-label="First Week">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">First Week</span>
+          <span class="med-prog">0 / 7 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_build" aria-label="Building Consistency">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Building Consistency</span>
+          <span class="med-prog">0 / 14 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_month" aria-label="First Month">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">First Month</span>
+          <span class="med-prog">0 / 30 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_persist" aria-label="Perseverance">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Perseverance</span>
+          <span class="med-prog">0 / 60 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_quarter" aria-label="Three Months">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Three Months</span>
+          <span class="med-prog">0 / 90 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_half" aria-label="Half a Year">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Half a Year</span>
+          <span class="med-prog">0 / 180 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_endure" aria-label="Endurance">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Endurance</span>
+          <span class="med-prog">0 / 270 days</span>
+        </button>
+        <button type="button" class="med locked" data-med="m_year" aria-label="Anniversary">
+          <span class="med-ring"><svg class="med-star" aria-hidden="true"><use href="#ic-star"></use></svg></span>
+          <span class="med-name">Anniversary</span>
+          <span class="med-prog">0 / 365 days</span>
+        </button>
+      </div>
+
+      <p class="cab-note">Earned by cumulative days — a missed day never takes one away. Custom recovery-inspired tokens, not official AA/NA awards.</p>
+
+      <section class="med-detail" id="medDetail" hidden aria-label="Selected medallion">
+        <div class="med-detail-head">
+          <h3 class="med-detail-title" id="medTitle">First Commitment</h3>
+          <button type="button" class="sheet-x" id="medClose" aria-label="Close medallion">×</button>
+        </div>
+        <div class="coin-stage med-stage" id="medStage">
+          <div class="coin3d med3d" id="medCoin" role="button" tabindex="0" aria-label="Flip the medallion" aria-pressed="false">
+            <div class="coin3d-inner">
+              <div class="coin-face coin-front">
+                <span class="coin-rim" aria-hidden="true"></span>
+                <svg class="coin-emblem star" aria-hidden="true"><use href="#ic-star"></use></svg>
+                <span class="coin-type" id="medFrontType">Medallion</span>
+                <span class="coin-skill" id="medFrontTitle">First Commitment</span>
+                <span class="coin-ord" id="medFrontDays">1 day</span>
+              </div>
+              <div class="coin-face coin-back">
+                <span class="coin-rim" aria-hidden="true"></span>
+                <span class="coin-date" id="medBackDate">JAN 02, 2027</span>
+                <span class="med-back-line" id="medBackLine">Cumulative day 1</span>
+                <span class="coin-mark" aria-hidden="true">✦</span>
+              </div>
+            </div>
+          </div>
+          <span class="coin-sheen med-sheen" aria-hidden="true"></span>
+        </div>
+        <p class="cer-hint" id="medHint">Tap the medallion to flip it</p>
+        <label class="q" for="medNote">
+          <span class="q-label">A short reflection for this medallion</span>
+          <textarea id="medNote" rows="2" maxlength="240" placeholder="What does earning this mean to you?"></textarea>
+        </label>
+        <div class="med-actions">
+          <button type="button" class="btn-solid" id="medSave">Save note</button>
+          <button type="button" class="btn-ghost" id="medShare">Share card</button>
+          <button type="button" class="btn-ghost" id="medCopy">Copy text</button>
+        </div>
+        <p class="med-plain" id="medPlain" hidden></p>
+        <p class="med-status" id="medStatus" role="status" hidden>Saved</p>
+      </section>
+    </div>
+  </div>
+
+  <!-- Reset confirmation (in-page dialog, not a browser dialog) -->
+  <div class="overlay" id="resetModal" hidden>
+    <div class="sheet reset-sheet" id="resetSheet" role="dialog" aria-modal="true" aria-labelledby="resetTitle" tabindex="-1">
+      <h2 id="resetTitle">Reset coin counts?</h2>
+      <p class="reset-body" id="resetBody">Coin counts go back to 0. Past days and earned medallions stay, and you can undo for 5 seconds.</p>
+      <div class="cer-actions">
+        <button type="button" class="btn-ghost" id="resetCancel">Cancel</button>
+        <button type="button" class="btn-solid danger" id="resetGo">Reset coins</button>
+      </div>
+      <button type="button" class="wipe-link" id="wipeLink">Erase past days &amp; medallions too…</button>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
-      var KEYS = ['coin_start', 'coin_switch', 'coin_stop', 'coin_resume', 'coin_late'];
-      var UNDO_MS = 5000;
-      var RESET_ARM_MS = 5000;
-      var UNDONE_MS = 1500;
       var RESET_HOUR = 5; // Logical day rolls over at 05:00 local time (same as the routine apps)
+      var UNDO_MS = 5000;
+      var UNDONE_MS = 1500;
+      var TOAST_PLAIN_MS = 2200;
+
+      var BASE_KEYS = ['coin_start', 'coin_switch', 'coin_stop', 'coin_resume', 'coin_late'];
+      var EXTRA_KEYS = ['coin_flex', 'coin_time', 'coin_consistency'];
+      var COUNT_KEYS = BASE_KEYS.concat(['coin_recommit'], EXTRA_KEYS, ['coin_daily']);
+      var MILESTONE_KEY = 'coin_earned_milestones';
+      var DAY_INDEX_KEY = 'coin_day_index';
+      var SOUND_KEY = 'coin_sound';
+
+      var PHRASES = [
+        'Just for today.',
+        'Progress, not perfection.',
+        'I can always begin again.',
+        'Act despite resistance.',
+        'A setback is not a surrender.',
+        'Keep promises to yourself.',
+        'Consistency over intensity.',
+        'I choose my actions.'
+      ];
+
+      var PALETTES = {
+        gold:     { light: '#FFE7A2', mid: '#EDB94E', dark: '#A9771E', enamel: '#D97706', ink: '#2A1A00' },
+        teal:     { light: '#C9F2E6', mid: '#5FC2AC', dark: '#1E6B5C', enamel: '#0F766E', ink: '#062B25' },
+        indigo:   { light: '#D6E0FF', mid: '#7E97E8', dark: '#35499A', enamel: '#4338CA', ink: '#101A45' },
+        green:    { light: '#D7F3C8', mid: '#84C86F', dark: '#3D7A2E', enamel: '#4D7C0F', ink: '#10300A' },
+        copper:   { light: '#FFD9BF', mid: '#E69A6B', dark: '#9A4F24', enamel: '#C2410C', ink: '#38180A' },
+        rose:     { light: '#FFD5C8', mid: '#E8826A', dark: '#9B3323', enamel: '#BE123C', ink: '#3B0D09' },
+        violet:   { light: '#E6D5FF', mid: '#A985F0', dark: '#5B3BA8', enamel: '#6D28D9', ink: '#22104A' },
+        sky:      { light: '#CDEBFF', mid: '#6FBCEB', dark: '#246A9E', enamel: '#0369A1', ink: '#06283D' },
+        plum:     { light: '#F4D2EA', mid: '#CE7FB7', dark: '#7E3A67', enamel: '#A21CAF', ink: '#3A0F30' },
+        pearl:    { light: '#FFFFFF', mid: '#D5DAE3', dark: '#7C8798', enamel: '#64748B', ink: '#1B2230' },
+        orange:   { light: '#FFD9B0', mid: '#F09A4B', dark: '#9C4E0E', enamel: '#EA580C', ink: '#3A1A00' },
+        copper2:  { light: '#FFD9BE', mid: '#D98F62', dark: '#83401F', enamel: '#B45309', ink: '#3A1708' },
+        maroon:   { light: '#FFD1D6', mid: '#D8646F', dark: '#7F1D2E', enamel: '#9F1239', ink: '#3B0A12' },
+        blue:     { light: '#CFE0FF', mid: '#6E97E8', dark: '#274B9B', enamel: '#1D4ED8', ink: '#0B1F4A' },
+        silver:   { light: '#F4F7FB', mid: '#BCC5D2', dark: '#5F6B7C', enamel: '#64748B', ink: '#1A2230' },
+        obsidian: { light: '#5A6270', mid: '#2A2F38', dark: '#0B0D12', enamel: '#A7F3D0', ink: '#F4F5F7' }
+      };
+
+      var TYPES = {
+        coin_start:       { type: 'Action Coin', skill: 'Initiation', emblem: '#ic-flag', palette: 'gold', label: 'Started despite resistance' },
+        coin_switch:      { type: 'Action Coin', skill: 'Transition', emblem: '#ic-next', palette: 'teal', label: 'Switched straight to next task' },
+        coin_stop:        { type: 'Action Coin', skill: 'Inhibitory control', emblem: '#ic-stop', palette: 'indigo', label: 'Stopped TV / Reels / YouTube' },
+        coin_resume:      { type: 'Action Coin', skill: 'Recovery', emblem: '#ic-resume', palette: 'green', label: 'Resumed after a break' },
+        coin_late:        { type: 'Action Coin', skill: 'Recovery', emblem: '#ic-clock', palette: 'copper', label: 'Started late anyway' },
+        coin_recommit:    { type: 'Recommitment Coin', skill: 'Comeback', emblem: '#ic-key', palette: 'rose', label: 'I came back' },
+        coin_flex:        { type: 'Action Coin', skill: 'Cognitive flexibility', emblem: '#ic-flex', palette: 'violet', label: 'Adjusted when plans shifted' },
+        coin_time:        { type: 'Action Coin', skill: 'Time management', emblem: '#ic-timer', palette: 'sky', label: 'Gave a task a time box' },
+        coin_consistency: { type: 'Action Coin', skill: 'Consistency', emblem: '#ic-repeat', palette: 'plum', label: 'Showed up again, even a little' },
+        coin_daily:       { type: 'Recognition Coin', skill: 'Daily Meeting', emblem: '#ic-star', palette: 'pearl', label: 'Daily Meeting' }
+      };
+
+      var MILESTONES = [
+        { id: 'm_first',   days: 1,   title: 'First Commitment',     palette: 'pearl' },
+        { id: 'm_week',    days: 7,   title: 'First Week',           palette: 'orange' },
+        { id: 'm_build',   days: 14,  title: 'Building Consistency', palette: 'copper2' },
+        { id: 'm_month',   days: 30,  title: 'First Month',          palette: 'green' },
+        { id: 'm_persist', days: 60,  title: 'Perseverance',         palette: 'maroon' },
+        { id: 'm_quarter', days: 90,  title: 'Three Months',         palette: 'blue' },
+        { id: 'm_half',    days: 180, title: 'Half a Year',          palette: 'gold' },
+        { id: 'm_endure',  days: 270, title: 'Endurance',            palette: 'silver' },
+        { id: 'm_year',    days: 365, title: 'Anniversary',          palette: 'obsidian' }
+      ];
+
+      var MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      var MONTHS_TITLE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
       /* ---- logical day (clock shifted back RESET_HOUR hours) ---- */
 
@@ -673,12 +2137,40 @@
         return 'coin_day_' + day;
       }
 
+      function meetingKey(day) {
+        return 'coin_meeting_' + day;
+      }
+
+      function noteKey(id) {
+        return 'coin_note_' + id;
+      }
+
       function msUntilNextReset() {
         var now = new Date();
         var next = new Date(now.getTime());
         next.setHours(RESET_HOUR, 0, 0, 250);
         if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
         return Math.max(1000, next.getTime() - now.getTime());
+      }
+
+      function parseDay(day) {
+        var p = String(day || '').split('-');
+        if (p.length !== 3) return null;
+        var y = parseInt(p[0], 10), m = parseInt(p[1], 10), d = parseInt(p[2], 10);
+        if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        return { y: y, m: m, d: d };
+      }
+
+      function formatCoinDate(day) {
+        var p = parseDay(day);
+        if (!p) return '';
+        return MONTHS_SHORT[p.m - 1] + ' ' + (p.d < 10 ? '0' + p.d : p.d) + ', ' + p.y;
+      }
+
+      function formatEarnedDate(day) {
+        var p = parseDay(day);
+        if (!p) return '';
+        return MONTHS_TITLE[p.m - 1] + ' ' + p.d + ', ' + p.y;
       }
 
       /* ---- storage (never written on load) ---- */
@@ -711,39 +2203,233 @@
         return Number.isSafeInteger(n) && n >= 0 ? n : 0;
       }
 
+      function parseJson(raw, fallback) {
+        if (typeof raw !== 'string' || !raw) return fallback;
+        try {
+          var v = JSON.parse(raw);
+          return v === null || v === undefined ? fallback : v;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function storageKeys() {
+        var out = [];
+        try {
+          var n = window.localStorage.length;
+          for (var i = 0; i < n; i++) {
+            var k = window.localStorage.key(i);
+            if (typeof k === 'string') out.push(k);
+          }
+        } catch (e) { /* ignore */ }
+        return out;
+      }
+
       /* ---- elements ---- */
 
-      var todayEl = document.getElementById('today');
-      var todayUnitEl = document.getElementById('todayUnit');
-      var totalEl = document.getElementById('total');
-      var unitEl = document.getElementById('totalUnit');
-      var resetBtn = document.getElementById('resetBtn');
-      var toast = document.getElementById('toast');
-      var toastMsg = document.getElementById('toastMsg');
-      var toastDot = document.getElementById('toastDot');
-      var toastUndo = document.getElementById('toastUndo');
+      function $(id) { return document.getElementById(id); }
+
+      var todayEl = $('today');
+      var todayUnitEl = $('todayUnit');
+      var totalEl = $('total');
+      var unitEl = $('totalUnit');
+      var resetBtn = $('resetBtn');
+      var toast = $('toast');
+      var toastMsg = $('toastMsg');
+      var toastDot = $('toastDot');
+      var toastUndo = $('toastUndo');
+
+      var cabSub = $('cabSub');
+      var openCabinetBtn = $('openCabinet');
+
+      var mq1 = $('mq1'), mq2 = $('mq2'), mq3 = $('mq3');
+      var meetStatus = $('meetStatus');
+      var claimBtn = $('claimBtn');
+      var claimNote = $('claimNote');
+      var meetingDetails = $('meeting');
+
+      var soundBtn = $('soundBtn');
+      var soundLabel = $('soundLabel');
+      var soundIconUse = $('soundIconUse');
+
+      var ceremony = $('ceremony');
+      var cerSheet = $('cerSheet');
+      var cerType = $('cerType');
+      var cerTitle = $('cerTitle');
+      var coinStage = $('coinStage');
+      var cerCoin = $('cerCoin');
+      var cerEmblemUse = $('cerEmblemUse');
+      var cerFrontType = $('cerFrontType');
+      var cerFrontSkill = $('cerFrontSkill');
+      var cerOrd = $('cerOrd');
+      var cerDate = $('cerDate');
+      var cerPhrase = $('cerPhrase');
+      var cerHint = $('cerHint');
+      var cerUnlock = $('cerUnlock');
+      var cerUnlockText = $('cerUnlockText');
+      var cerUndo = $('cerUndo');
+      var cerKeep = $('cerKeep');
+
+      var cabinet = $('cabinet');
+      var cabSheet = $('cabSheet');
+      var cabClose = $('cabClose');
+      var cabStat = $('cabStat');
+      var medDetail = $('medDetail');
+      var medTitle = $('medTitle');
+      var medClose = $('medClose');
+      var medCoin = $('medCoin');
+      var medStage = $('medStage');
+      var medFrontType = $('medFrontType');
+      var medFrontTitle = $('medFrontTitle');
+      var medFrontDays = $('medFrontDays');
+      var medBackDate = $('medBackDate');
+      var medBackLine = $('medBackLine');
+      var medHint = $('medHint');
+      var medNote = $('medNote');
+      var medSave = $('medSave');
+      var medShare = $('medShare');
+      var medCopy = $('medCopy');
+      var medStatus = $('medStatus');
+      var medPlain = $('medPlain');
+
+      var resetModal = $('resetModal');
+      var resetTitle = $('resetTitle');
+      var resetBody = $('resetBody');
+      var resetCancel = $('resetCancel');
+      var resetGo = $('resetGo');
+      var wipeLink = $('wipeLink');
 
       var cards = Array.prototype.slice.call(document.querySelectorAll('.coin-card'));
       var countEls = {};
       var nameEls = {};
       cards.forEach(function (btn) {
         var k = btn.getAttribute('data-key');
+        if (!k) return;
         countEls[k] = btn.querySelector('.count');
         nameEls[k] = btn.querySelector('.name');
       });
 
-      /* ---- state ---- */
-
-      var counts = {};
-      KEYS.forEach(function (k) {
-        counts[k] = parseCount(readRaw(k));
+      var medEls = {};
+      Array.prototype.slice.call(document.querySelectorAll('.med')).forEach(function (btn) {
+        var id = btn.getAttribute('data-med');
+        if (id) medEls[id] = btn;
       });
 
-      var currentDay = todayKey();
-      var todayCount = parseCount(readRaw(dayStorageKey(currentDay)));
+      var dotEls = {};
+      Array.prototype.slice.call(document.querySelectorAll('.cab-dot')).forEach(function (dot) {
+        var id = dot.getAttribute('data-med-dot');
+        if (id) dotEls[id] = dot;
+      });
 
-      var pending = null;      // { type: 'tap', key, day } | { type: 'reset', snapshot, day }
+      /* ---- state (populated from storage; reads only) ---- */
+
+      var counts = {};
+      var currentDay = todayKey();
+      var todayCount = 0;
+      var days = [];
+      var cumulative = 0;
+      var earned = {};
+      var meeting = { r1: '', r2: '', r3: '', claimed: false };
+      var soundOn = true;
+      var selectedMed = null;
+      var resetMode = 'coins';
+
+      var pending = null;      // { type: 'tap', key, day, expires, newly, daily } | { type: 'reset', snapshot, expires }
+      var undoTimer = null;
       var toastTimer = null;
+      var resetTimer = null;
+
+      function soundIsOn() {
+        return readRaw(SOUND_KEY) !== '0';
+      }
+
+      function readEarned() {
+        var e = parseJson(readRaw(MILESTONE_KEY), {});
+        if (!e || typeof e !== 'object' || Array.isArray(e)) e = {};
+        return e;
+      }
+
+      function listDayKeys() {
+        var found = {};
+        storageKeys().forEach(function (k) {
+          if (k.indexOf('coin_day_') === 0 && k.length === 19) found[k.slice(9)] = true;
+        });
+        var idx = parseJson(readRaw(DAY_INDEX_KEY), []);
+        if (Array.isArray(idx)) {
+          idx.forEach(function (d) {
+            if (typeof d === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) found[d] = true;
+          });
+        }
+        return Object.keys(found).filter(function (d) {
+          return parseCount(readRaw(dayStorageKey(d))) > 0;
+        }).sort();
+      }
+
+      function readMeeting(day) {
+        var o = parseJson(readRaw(meetingKey(day)), null);
+        if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+        return {
+          r1: typeof o.r1 === 'string' ? o.r1 : '',
+          r2: typeof o.r2 === 'string' ? o.r2 : '',
+          r3: typeof o.r3 === 'string' ? o.r3 : '',
+          claimed: o.claimed === true
+        };
+      }
+
+      function writeMeeting(obj) {
+        writeRaw(meetingKey(currentDay), JSON.stringify({
+          r1: obj.r1 || '',
+          r2: obj.r2 || '',
+          r3: obj.r3 || '',
+          claimed: obj.claimed === true
+        }));
+      }
+
+      function rememberDay(day) {
+        var idx = parseJson(readRaw(DAY_INDEX_KEY), []);
+        if (!Array.isArray(idx)) idx = [];
+        idx = idx.filter(function (d) { return typeof d === 'string'; });
+        if (idx.indexOf(day) === -1) {
+          idx.push(day);
+          idx.sort();
+          writeRaw(DAY_INDEX_KEY, JSON.stringify(idx));
+        }
+      }
+
+      function milestoneById(id) {
+        for (var i = 0; i < MILESTONES.length; i++) if (MILESTONES[i].id === id) return MILESTONES[i];
+        return null;
+      }
+
+      function isUnlocked(m) {
+        if (!m) return false;
+        if (earned && earned[m.id]) return true;
+        return cumulative >= m.days;
+      }
+
+      function earnedDateFor(m) {
+        var rec = earned && earned[m.id];
+        if (rec && typeof rec.date === 'string' && parseDay(rec.date)) return rec.date;
+        return days.length ? days[0] : currentDay;
+      }
+
+      function unlockedCount() {
+        return MILESTONES.filter(isUnlocked).length;
+      }
+
+      function refreshState() {
+        COUNT_KEYS.forEach(function (k) { counts[k] = parseCount(readRaw(k)); });
+        todayCount = parseCount(readRaw(dayStorageKey(currentDay)));
+        days = listDayKeys();
+        cumulative = days.length;
+        earned = readEarned();
+        meeting = readMeeting(currentDay);
+        soundOn = soundIsOn();
+      }
+
+      function totalNow() {
+        return COUNT_KEYS.reduce(function (sum, k) { return sum + counts[k]; }, 0);
+      }
 
       /* ---- render ---- */
 
@@ -753,15 +2439,13 @@
         el.classList.add(cls);
       }
 
-      function renderCount(key, animCls) {
-        var el = countEls[key];
-        if (!el) return;
-        el.textContent = String(counts[key]);
-        if (animCls) replay(el, animCls);
-      }
-
-      function totalNow() {
-        return KEYS.reduce(function (sum, k) { return sum + counts[k]; }, 0);
+      function renderCounts(onlyKey, animCls) {
+        COUNT_KEYS.forEach(function (k) {
+          var el = countEls[k];
+          if (!el) return;
+          el.textContent = String(counts[k]);
+          if (animCls && (!onlyKey || onlyKey === k)) replay(el, animCls);
+        });
       }
 
       function renderToday(animCls) {
@@ -777,23 +2461,97 @@
         if (animCls) replay(totalEl, animCls);
       }
 
-      function renderAll(animCls) {
-        KEYS.forEach(function (k) { renderCount(k, animCls); });
+      function setPalette(el, pal) {
+        if (!el || !el.style || typeof el.style.setProperty !== 'function') return;
+        el.style.setProperty('--c-light', pal.light);
+        el.style.setProperty('--c-mid', pal.mid);
+        el.style.setProperty('--c-dark', pal.dark);
+        el.style.setProperty('--enamel', pal.enamel);
+        el.style.setProperty('--ink', pal.ink);
+      }
+
+      function renderCabinetPreview() {
+        var un = unlockedCount();
+        cabSub.textContent = cumulative + (cumulative === 1 ? ' day' : ' days') + ' · ' + un + ' of ' + MILESTONES.length + ' earned';
+        if (openCabinetBtn && typeof openCabinetBtn.setAttribute === 'function') {
+          openCabinetBtn.setAttribute('aria-label', 'Open the medallion cabinet. ' + cumulative + ' cumulative days, ' + un + ' of ' + MILESTONES.length + ' medallions earned.');
+        }
+        MILESTONES.forEach(function (m) {
+          var dot = dotEls[m.id];
+          if (!dot) return;
+          dot.classList.toggle('on', isUnlocked(m));
+          if (dot.style && typeof dot.style.setProperty === 'function') {
+            dot.style.setProperty('--dot', PALETTES[m.palette].enamel);
+          }
+        });
+      }
+
+      function renderCabinet() {
+        var un = unlockedCount();
+        cabStat.textContent = 'Cumulative days: ' + cumulative + ' · ' + un + ' of ' + MILESTONES.length + ' earned';
+        MILESTONES.forEach(function (m) {
+          var btn = medEls[m.id];
+          if (!btn) return;
+          var on = isUnlocked(m);
+          btn.classList.toggle('unlocked', on);
+          btn.classList.toggle('locked', !on);
+          btn.classList.toggle('selected', on && selectedMed === m.id);
+          setPalette(btn, PALETTES[m.palette]);
+          var prog = btn.querySelector('.med-prog');
+          if (prog) {
+            prog.textContent = on
+              ? ('Earned ' + formatEarnedDate(earnedDateFor(m)))
+              : (Math.min(cumulative, m.days) + ' / ' + m.days + (m.days === 1 ? ' day' : ' days'));
+          }
+          btn.setAttribute('aria-label', on
+            ? (m.title + ', earned ' + formatEarnedDate(earnedDateFor(m)))
+            : (m.title + ', locked, ' + Math.min(cumulative, m.days) + ' of ' + m.days + (m.days === 1 ? ' day' : ' days')));
+        });
+      }
+
+      function updateMeetStatus() {
+        var hasText = !!(meeting.r1 || meeting.r2 || meeting.r3);
+        meetStatus.textContent = meeting.claimed ? 'Collected' : (hasText ? 'In progress' : 'Optional');
+        claimBtn.disabled = meeting.claimed;
+        claimBtn.textContent = meeting.claimed ? 'Recognition coin collected today' : 'Collect recognition coin';
+        claimNote.textContent = meeting.claimed
+          ? 'One a day — that’s plenty. See you tomorrow.'
+          : 'One recognition coin a day, only if it helps.';
+      }
+
+      function renderMeeting() {
+        if (mq1.value !== meeting.r1) mq1.value = meeting.r1;
+        if (mq2.value !== meeting.r2) mq2.value = meeting.r2;
+        if (mq3.value !== meeting.r3) mq3.value = meeting.r3;
+        updateMeetStatus();
+      }
+
+      function renderSound() {
+        soundLabel.textContent = soundOn ? 'Sound on' : 'Sound off';
+        soundIconUse.setAttribute('href', soundOn ? '#ic-sound-on' : '#ic-sound-off');
+        soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      }
+
+      function renderAll(animCls, onlyKey) {
+        renderCounts(onlyKey, animCls);
         renderToday(animCls);
         renderTotal(animCls);
+        renderCabinetPreview();
+        renderCabinet();
+        renderMeeting();
+        renderSound();
       }
 
       /* ---- day rollover: only the Today display moves on; nothing is written or lost ---- */
 
       function syncDayIfNeeded() {
         var nowDay = todayKey();
-        if (nowDay === currentDay) return;
+        if (nowDay === currentDay) return false;
         currentDay = nowDay;
-        todayCount = parseCount(readRaw(dayStorageKey(currentDay)));
-        renderToday('');
+        refreshState();
+        renderAll('', null);
+        return true;
       }
-
-      var resetTimer = null;
 
       function scheduleNextReset() {
         clearTimeout(resetTimer);
@@ -803,23 +2561,83 @@
         }, msUntilNextReset());
       }
 
+      /* ---- sound & haptics (all optional, silently skipped when unavailable) ---- */
+
+      var audioCtx = null;
+
+      function playClink(kind) {
+        if (!soundIsOn()) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') audioCtx.resume();
+          var t0 = audioCtx.currentTime;
+          var partials = kind === 'recommit'
+            ? [[1568, .15], [2349, .10], [3520, .06]]
+            : [[2093, .16], [3136, .09], [4186, .045]];
+          partials.forEach(function (p, i) {
+            var o = audioCtx.createOscillator();
+            var g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(p[0], t0 + i * 0.012);
+            g.gain.setValueAtTime(0.0001, t0 + i * 0.012);
+            g.gain.exponentialRampToValueAtTime(p[1], t0 + i * 0.012 + 0.008);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.012 + 0.42);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(t0 + i * 0.012);
+            o.stop(t0 + i * 0.012 + 0.46);
+          });
+        } catch (e) { /* no sound, no problem */ }
+      }
+
+      function playFlipTick() {
+        if (!soundIsOn()) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended' && typeof audioCtx.resume === 'function') audioCtx.resume();
+          var t0 = audioCtx.currentTime;
+          var o = audioCtx.createOscillator();
+          var g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.setValueAtTime(1318, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.start(t0);
+          o.stop(t0 + 0.18);
+        } catch (e) { /* ignore */ }
+      }
+
+      function buzz(pattern) {
+        try {
+          if (typeof navigator !== 'undefined' && navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) { /* ignore */ }
+      }
+
       /* ---- toast ---- */
 
       function hideToast() {
         clearTimeout(toastTimer);
         toastTimer = null;
         toast.hidden = true;
-        pending = null;
       }
 
-      function showToast(message, withUndo) {
+      function showToast(message, withUndo, duration) {
         toastMsg.textContent = message;
         toastUndo.hidden = !withUndo;
         toastDot.hidden = !withUndo;
         toast.classList.toggle('plain', !withUndo);
         toast.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(hideToast, UNDO_MS);
+        toastTimer = setTimeout(hideToast, duration || UNDO_MS);
       }
 
       function showUndone() {
@@ -832,21 +2650,131 @@
         toastTimer = setTimeout(hideToast, UNDONE_MS);
       }
 
-      /* ---- +1 ---- */
+      /* ---- undo window ---- */
 
-      function addCoin(key) {
+      function armPending(action) {
+        pending = action;
+        clearTimeout(undoTimer);
+        undoTimer = setTimeout(function () {
+          undoTimer = null;
+          pending = null;
+          cerUndo.hidden = true;
+          cerUndo.disabled = true;
+        }, UNDO_MS);
+      }
+
+      /* ---- coin ceremony ---- */
+
+      var currentCerType = null;
+
+      function openCeremony(key, ordinal, newly) {
+        var t = TYPES[key];
+        if (!t) return;
+        currentCerType = key;
+        var pal = PALETTES[t.palette];
+        setPalette(cerSheet, pal);
+        cerType.textContent = t.type;
+        cerTitle.textContent = t.label;
+        cerFrontType.textContent = t.type;
+        cerFrontSkill.textContent = t.skill;
+        cerOrd.textContent = '#' + ordinal;
+        cerEmblemUse.setAttribute('href', t.emblem);
+        cerDate.textContent = formatCoinDate(currentDay);
+        cerPhrase.textContent = PHRASES[(ordinal - 1) % PHRASES.length];
+        cerCoin.classList.remove('flipped');
+        cerCoin.setAttribute('aria-pressed', 'false');
+        cerCoin.classList.toggle('coin-glow', t.palette === 'obsidian');
+        cerHint.textContent = 'Tap the coin to flip it';
+        if (newly && newly.length) {
+          cerUnlock.hidden = false;
+          cerUnlockText.textContent = newly.length === 1
+            ? ('New medallion unlocked: ' + newly[0].title + ' · ' + newly[0].days + (newly[0].days === 1 ? ' day' : ' days'))
+            : ('New medallions unlocked: ' + newly.map(function (m) { return m.title; }).join(', '));
+        } else {
+          cerUnlock.hidden = true;
+          cerUnlockText.textContent = '';
+        }
+        cerUndo.hidden = false;
+        cerUndo.disabled = false;
+        coinStage.classList.remove('rising');
+        void coinStage.offsetWidth;
+        coinStage.classList.add('rising');
+        clearTimeout(toastTimer);
+        toastTimer = null;
+        toast.hidden = true;
+        ceremony.hidden = false;
+        try { cerSheet.focus(); } catch (e) { /* ignore */ }
+      }
+
+      function flipCeremony() {
+        var flipped = cerCoin.classList.toggle('flipped');
+        cerCoin.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        cerHint.textContent = flipped ? 'Tap again to flip back' : 'Tap the coin to flip it';
+        buzz(8);
+        playFlipTick();
+      }
+
+      function closeCeremony() {
+        if (ceremony.hidden) return;
+        ceremony.hidden = true;
+        coinStage.classList.remove('rising');
+        if (pending && pending.type === 'tap') {
+          var rem = pending.expires - Date.now();
+          if (rem > 0) showToast('+1 coin', true, rem);
+        }
+      }
+
+      /* ---- +1 (user action only) ---- */
+
+      function addCoin(key, opts) {
         if (!Object.prototype.hasOwnProperty.call(counts, key)) return;
         syncDayIfNeeded();
-        disarmReset();
+
+        var beforeUnlocked = {};
+        MILESTONES.forEach(function (m) { beforeUnlocked[m.id] = isUnlocked(m); });
+
         counts[key] += 1;
         writeRaw(key, String(counts[key]));
         todayCount += 1;
         writeRaw(dayStorageKey(currentDay), String(todayCount));
-        renderCount(key, 'pop');
-        renderToday('pop');
-        renderTotal('pop');
-        pending = { type: 'tap', key: key, day: currentDay };
-        showToast('+1 coin', true);
+        rememberDay(currentDay);
+
+        if (opts && opts.daily) {
+          meeting.claimed = true;
+          writeMeeting(meeting);
+        }
+
+        refreshState();
+
+        var newly = MILESTONES.filter(function (m) { return !beforeUnlocked[m.id] && isUnlocked(m); });
+        if (newly.length) {
+          var e = readEarned();
+          var changed = false;
+          newly.forEach(function (m) {
+            if (!e[m.id]) {
+              e[m.id] = { date: currentDay };
+              changed = true;
+            }
+          });
+          if (changed) writeRaw(MILESTONE_KEY, JSON.stringify(e));
+          refreshState();
+        }
+
+        renderAll('pop', key);
+
+        var ordinal = totalNow();
+        armPending({
+          type: 'tap',
+          key: key,
+          day: currentDay,
+          expires: Date.now() + UNDO_MS,
+          newly: newly.map(function (m) { return m.id; }),
+          daily: !!(opts && opts.daily)
+        });
+
+        openCeremony(key, ordinal, newly);
+        playClink(key === 'coin_recommit' ? 'recommit' : 'coin');
+        buzz([18, 28, 12]);
       }
 
       cards.forEach(function (btn) {
@@ -855,108 +2783,235 @@
         });
       });
 
-      /* ---- Undo ---- */
+      /* ---- Undo (toast or ceremony sheet) ---- */
 
-      toastUndo.addEventListener('click', function () {
-        if (!pending) {
+      function snapshotCoinKeys() {
+        var snap = {};
+        storageKeys().forEach(function (k) {
+          if (k.indexOf('coin_') === 0 && k !== SOUND_KEY) snap[k] = readRaw(k);
+        });
+        COUNT_KEYS.concat([MILESTONE_KEY, DAY_INDEX_KEY, dayStorageKey(currentDay), meetingKey(currentDay), SOUND_KEY]).forEach(function (k) {
+          if (k === SOUND_KEY) return;
+          if (!Object.prototype.hasOwnProperty.call(snap, k)) {
+            var v = readRaw(k);
+            if (v !== null) snap[k] = v;
+          }
+        });
+        return snap;
+      }
+
+      function currentCoinStorageKeys() {
+        var keys = {};
+        storageKeys().forEach(function (k) {
+          if (k.indexOf('coin_') === 0 && k !== SOUND_KEY) keys[k] = true;
+        });
+        COUNT_KEYS.concat([MILESTONE_KEY, DAY_INDEX_KEY, dayStorageKey(currentDay), meetingKey(currentDay)]).forEach(function (k) {
+          if (readRaw(k) !== null) keys[k] = true;
+        });
+        return Object.keys(keys);
+      }
+
+      function restoreCoinKeys(snap) {
+        currentCoinStorageKeys().forEach(function (k) {
+          if (!Object.prototype.hasOwnProperty.call(snap, k)) removeRaw(k);
+        });
+        Object.keys(snap).forEach(function (k) { writeRaw(k, snap[k]); });
+      }
+
+      function undoPending() {
+        var action = pending;
+        pending = null;
+        clearTimeout(undoTimer);
+        undoTimer = null;
+        cerUndo.hidden = true;
+        cerUndo.disabled = true;
+
+        if (!action) {
           hideToast();
           return;
         }
-        var action = pending;
-        pending = null;
 
         if (action.type === 'tap') {
           var k = action.key;
           if (counts[k] > 0) {
             counts[k] -= 1;
             writeRaw(k, String(counts[k]));
-            renderCount(k, 'pop-soft');
-            renderTotal('pop-soft');
-            if (action.day === currentDay) {
-              if (todayCount > 0) {
-                todayCount -= 1;
-                writeRaw(dayStorageKey(currentDay), String(todayCount));
-                renderToday('pop-soft');
+          }
+          if (action.day === currentDay) {
+            if (todayCount > 0) {
+              todayCount -= 1;
+              writeRaw(dayStorageKey(currentDay), String(todayCount));
+            }
+          } else if (action.day) {
+            var prevKey = dayStorageKey(action.day);
+            var prev = parseCount(readRaw(prevKey));
+            if (prev > 0) writeRaw(prevKey, String(prev - 1));
+          }
+
+          if (action.daily) {
+            var m0 = readMeeting(currentDay);
+            m0.claimed = false;
+            writeMeeting(m0);
+          }
+
+          refreshState();
+
+          if (action.newly && action.newly.length) {
+            var e = readEarned();
+            var changed = false;
+            action.newly.forEach(function (id) {
+              var ms = milestoneById(id);
+              if (e[id] && ms && cumulative < ms.days) {
+                delete e[id];
+                changed = true;
               }
-            } else if (action.day) {
-              /* tapped just before the 5 AM rollover: take it back out of that day only */
-              var prevDayKey = dayStorageKey(action.day);
-              var prevDay = parseCount(readRaw(prevDayKey));
-              if (prevDay > 0) writeRaw(prevDayKey, String(prevDay - 1));
+            });
+            if (changed) {
+              writeRaw(MILESTONE_KEY, JSON.stringify(e));
+              refreshState();
             }
           }
-        } else if (action.type === 'reset') {
-          var snap = action.snapshot;
-          KEYS.forEach(function (key) {
-            var raw = snap[key];
-            if (raw === null || raw === undefined) {
-              removeRaw(key);
-              counts[key] = 0;
-            } else {
-              writeRaw(key, raw);
-              counts[key] = parseCount(raw);
-            }
-          });
-          var snapDay = action.day || currentDay;
-          var snapDayKey = dayStorageKey(snapDay);
-          var snapDayRaw = snap[snapDayKey];
-          if (snapDayRaw === null || snapDayRaw === undefined) {
-            removeRaw(snapDayKey);
-            if (snapDay === currentDay) todayCount = 0;
-          } else {
-            writeRaw(snapDayKey, snapDayRaw);
-            if (snapDay === currentDay) todayCount = parseCount(snapDayRaw);
+
+          if (ceremony && !ceremony.hidden) {
+            ceremony.hidden = true;
+            coinStage.classList.remove('rising');
           }
-          renderAll('pop-soft');
-        }
-
-        showUndone();
-      });
-
-      /* ---- Reset all: two taps inline, 5-second Undo ---- */
-
-      var resetArmed = false;
-      var resetArmTimer = null;
-
-      function setResetArmed(on) {
-        resetArmed = on;
-        resetBtn.classList.toggle('armed', on);
-        resetBtn.textContent = on ? 'Tap again to reset' : 'Reset all';
-        clearTimeout(resetArmTimer);
-        resetArmTimer = null;
-        if (on) resetArmTimer = setTimeout(function () { setResetArmed(false); }, RESET_ARM_MS);
-      }
-
-      function disarmReset() {
-        if (resetArmed) setResetArmed(false);
-      }
-
-      resetBtn.addEventListener('click', function () {
-        if (!resetArmed) {
-          setResetArmed(true);
+          if (selectedMed && !isUnlocked(milestoneById(selectedMed))) closeMedallion();
+          renderAll('pop-soft', k);
+          showUndone();
           return;
         }
-        setResetArmed(false);
-        syncDayIfNeeded();
 
-        var snapshot = {};
-        KEYS.forEach(function (k) { snapshot[k] = readRaw(k); });
-        var dayKey = dayStorageKey(currentDay);
-        snapshot[dayKey] = readRaw(dayKey);
+        if (action.type === 'reset') {
+          restoreCoinKeys(action.snapshot);
+          refreshState();
+          if (selectedMed && !isUnlocked(milestoneById(selectedMed))) closeMedallion();
+          renderAll('pop-soft', null);
+          showUndone();
+        }
+      }
 
-        KEYS.forEach(function (k) {
-          counts[k] = 0;
-          writeRaw(k, '0');
-        });
-        todayCount = 0;
-        writeRaw(dayKey, '0');
-        renderAll('pop-soft');
+      toastUndo.addEventListener('click', undoPending);
+      cerUndo.addEventListener('click', undoPending);
 
-        pending = { type: 'reset', snapshot: snapshot, day: currentDay };
-        showToast('All coins reset', true);
+      cerCoin.addEventListener('click', flipCeremony);
+      cerCoin.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flipCeremony();
+        }
+      });
+      cerKeep.addEventListener('click', closeCeremony);
+      ceremony.addEventListener('click', function (e) {
+        if (e.target === ceremony) closeCeremony();
       });
 
-      /* ---- Copy my total (standalone PWA: no Jelly chat, copies a summary instead) ---- */
+      /* ---- Daily Meeting ---- */
+
+      function onMeetingInput() {
+        meeting.r1 = mq1.value;
+        meeting.r2 = mq2.value;
+        meeting.r3 = mq3.value;
+        writeMeeting(meeting);
+        updateMeetStatus();
+      }
+
+      mq1.addEventListener('input', onMeetingInput);
+      mq2.addEventListener('input', onMeetingInput);
+      mq3.addEventListener('input', onMeetingInput);
+
+      claimBtn.addEventListener('click', function () {
+        syncDayIfNeeded();
+        if (meeting.claimed) return;
+        addCoin('coin_daily', { daily: true });
+      });
+
+      /* ---- Medallion cabinet ---- */
+
+      function closeMedallion() {
+        selectedMed = null;
+        medDetail.hidden = true;
+        renderCabinet();
+      }
+
+      function openMedallion(id) {
+        var m = milestoneById(id);
+        if (!m || !isUnlocked(m)) return;
+        if (selectedMed === id) {
+          closeMedallion();
+          return;
+        }
+        selectedMed = id;
+        var pal = PALETTES[m.palette];
+        setPalette(medDetail, pal);
+        medTitle.textContent = m.title;
+        medFrontType.textContent = 'Medallion';
+        medFrontTitle.textContent = m.title;
+        medFrontDays.textContent = m.days + (m.days === 1 ? ' day' : ' days');
+        medBackDate.textContent = formatCoinDate(earnedDateFor(m));
+        var note = readRaw(noteKey(id)) || '';
+        if (medNote.value !== note) medNote.value = note;
+        medBackLine.textContent = note ? note : ('Cumulative day ' + m.days);
+        medCoin.classList.remove('flipped');
+        medCoin.setAttribute('aria-pressed', 'false');
+        medCoin.classList.toggle('coin-glow', m.palette === 'obsidian');
+        medHint.textContent = 'Tap the medallion to flip it';
+        medStatus.hidden = true;
+        medStatus.textContent = '';
+        medPlain.hidden = true;
+        medPlain.textContent = '';
+        medDetail.hidden = false;
+        renderCabinet();
+        try {
+          if (typeof medDetail.scrollIntoView === 'function') {
+            medDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } catch (e) { /* ignore */ }
+      }
+
+      function flipMedallion() {
+        var flipped = medCoin.classList.toggle('flipped');
+        medCoin.setAttribute('aria-pressed', flipped ? 'true' : 'false');
+        medHint.textContent = flipped ? 'Tap again to flip back' : 'Tap the medallion to flip it';
+        buzz(8);
+        playFlipTick();
+      }
+
+      function setMedStatus(text) {
+        medStatus.textContent = text;
+        medStatus.hidden = !text;
+      }
+
+      function ensureEarnedRecord(m) {
+        var e = readEarned();
+        if (!e[m.id]) {
+          e[m.id] = { date: earnedDateFor(m) };
+          writeRaw(MILESTONE_KEY, JSON.stringify(e));
+          refreshState();
+        }
+      }
+
+      function saveMedallionNote() {
+        var m = milestoneById(selectedMed);
+        if (!m) return;
+        var text = (medNote.value || '').trim();
+        if (text) writeRaw(noteKey(m.id), text);
+        else removeRaw(noteKey(m.id));
+        ensureEarnedRecord(m);
+        refreshState();
+        medBackLine.textContent = text ? text : ('Cumulative day ' + m.days);
+        renderAll('', null);
+        setMedStatus('Saved');
+      }
+
+      function medallionShareText(m, note) {
+        var total = totalNow();
+        return 'Coin Counter — ' + m.title + ' medallion (' + m.days + ' cumulative ' + (m.days === 1 ? 'day' : 'days') + '), earned ' + formatEarnedDate(earnedDateFor(m)) +
+          '. ' + (note ? '“' + note + '” ' : '') + 'Progress, not perfection. — ' + total + (total === 1 ? ' coin' : ' coins') + ' total, ' +
+          cumulative + (cumulative === 1 ? ' cumulative day' : ' cumulative days') + '.';
+      }
+
+      /* ---- copying (shared by “Copy text” and the PWA total button) ---- */
 
       function legacyCopy(text) {
         return new Promise(function (resolve, reject) {
@@ -980,42 +3035,365 @@
       }
 
       function copyText(text) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
+        if (typeof navigator !== 'undefined' && navigator && navigator.clipboard && navigator.clipboard.writeText) {
           return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
         }
         return legacyCopy(text);
       }
 
-      var shareBtn = document.getElementById('shareBtn');
-      if (shareBtn) {
-        shareBtn.addEventListener('click', function () {
-          disarmReset();
-          syncDayIfNeeded();
-          var total = totalNow();
-          var today = todayCount;
-          var parts = [];
-          KEYS.forEach(function (k) {
-            if (counts[k] > 0) parts.push(counts[k] + '× ' + (nameEls[k] ? nameEls[k].textContent : k));
-          });
-          var text = 'Coin Counter — ' + total + (total === 1 ? ' coin' : ' coins') + ' total, ' +
-            today + (today === 1 ? ' coin' : ' coins') + ' today' +
-            (parts.length ? ' (' + parts.join(', ') + ')' : '') +
-            ' · Jan 2–8 · No deductions · No broken streaks';
-          copyText(text).then(function () {
-            showToast('Copied · ' + total + (total === 1 ? ' coin' : ' coins'), false);
-          }, function () {
-            showToast('Could not copy the total', false);
-          });
+      function copyMedallionText(m, note) {
+        hideToast();
+        var text = medallionShareText(m, note);
+        /* Always show the text itself in a selectable block: in the Pickle screen and
+           some webviews the clipboard API is unavailable, so press-and-hold works too. */
+        medPlain.textContent = text;
+        medPlain.hidden = false;
+        setMedStatus('Copied');
+        copyText(text).then(function () {
+          setMedStatus('Copied — or press and hold the text to copy');
+        }, function () {
+          setMedStatus('Press and hold the text above to copy');
         });
+        ensureEarnedRecord(m);
+        renderAll('', null);
       }
 
-      /* ---- service worker (offline shell) ---- */
+      /* ---- shareable snapshot card (canvas, no network) ---- */
 
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
-        });
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
       }
+
+      function drawStarShape(ctx, cx, cy, spikes, outer, inner, color) {
+        var rot = -Math.PI / 2;
+        var step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outer);
+        for (var i = 0; i < spikes; i++) {
+          ctx.lineTo(cx + Math.cos(rot) * outer, cy + Math.sin(rot) * outer);
+          rot += step;
+          ctx.lineTo(cx + Math.cos(rot) * inner, cy + Math.sin(rot) * inner);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+
+      function wrapLines(ctx, text, maxWidth) {
+        var words = String(text).split(/\s+/);
+        var lines = [];
+        var line = '';
+        words.forEach(function (word) {
+          if (!word) return;
+          var test = line ? line + ' ' + word : word;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = test;
+          }
+          if (ctx.measureText(line).width > maxWidth) {
+            /* a single very long token: split by character */
+            var chars = line.split('');
+            var buf = '';
+            chars.forEach(function (ch) {
+              if (ctx.measureText(buf + ch).width > maxWidth && buf) {
+                lines.push(buf);
+                buf = ch;
+              } else {
+                buf += ch;
+              }
+            });
+            line = buf;
+          }
+        });
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function buildShareCanvas(m, note) {
+        if (typeof document.createElement !== 'function') return null;
+        var c;
+        try { c = document.createElement('canvas'); } catch (e) { return null; }
+        if (!c || typeof c.getContext !== 'function') return null;
+        var ctx = null;
+        try { ctx = c.getContext('2d'); } catch (e2) { ctx = null; }
+        if (!ctx) return null;
+
+        var W = 720, H = 900;
+        c.width = W;
+        c.height = H;
+        var pal = PALETTES[m.palette];
+        var cx = W / 2;
+
+        var bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, '#1E2836');
+        bg.addColorStop(.55, '#14181F');
+        bg.addColorStop(1, '#261C10');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = 'rgba(255,255,255,.16)';
+        ctx.lineWidth = 2;
+        roundRect(ctx, 28, 28, W - 56, H - 56, 36);
+        ctx.stroke();
+
+        var cy = 256, r = 128;
+        var g = ctx.createRadialGradient(cx - 40, cy - 46, 12, cx, cy, r);
+        g.addColorStop(0, pal.light);
+        g.addColorStop(.58, pal.mid);
+        g.addColorStop(1, pal.dark);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = g;
+        ctx.fill();
+
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = 'rgba(255,255,255,.32)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 6, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = pal.enamel;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r - 28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        drawStarShape(ctx, cx, cy - 14, 5, 40, 17, pal.ink);
+        ctx.fillStyle = pal.ink;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 22px Pretendard, system-ui, sans-serif';
+        ctx.fillText(m.days + (m.days === 1 ? ' DAY' : ' DAYS'), cx, cy + 62);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 44px Pretendard, system-ui, sans-serif';
+        var titleLines = wrapLines(ctx, m.title, W - 120);
+        var ty = 470;
+        titleLines.slice(0, 2).forEach(function (ln) {
+          ctx.fillText(ln, cx, ty);
+          ty += 52;
+        });
+
+        ctx.fillStyle = '#FCD34D';
+        ctx.font = '700 24px Pretendard, system-ui, sans-serif';
+        ctx.fillText('Earned ' + formatEarnedDate(earnedDateFor(m)), cx, ty + 4);
+
+        var body = note ? '“' + note + '”' : 'Progress, not perfection.';
+        ctx.fillStyle = '#E5E7EB';
+        ctx.font = '600 26px Hahmlet, Georgia, serif';
+        var noteLines = wrapLines(ctx, body, W - 140);
+        var ny = ty + 62;
+        noteLines.slice(0, 4).forEach(function (ln) {
+          ctx.fillText(ln, cx, ny);
+          ny += 38;
+        });
+
+        ctx.fillStyle = 'rgba(255,255,255,.66)';
+        ctx.font = '700 21px Pretendard, system-ui, sans-serif';
+        ctx.fillText('Coin Counter · ' + cumulative + (cumulative === 1 ? ' cumulative day' : ' cumulative days'), cx, H - 70);
+
+        return c;
+      }
+
+      function shareMedallion() {
+        var m = milestoneById(selectedMed);
+        if (!m) return;
+        var note = (medNote.value || '').trim();
+        var canvas = buildShareCanvas(m, note);
+        var url = null;
+        if (canvas) {
+          try { url = canvas.toDataURL('image/png'); } catch (e) { url = null; }
+        }
+        if (!url) {
+          copyMedallionText(m, note);
+          return;
+        }
+        try {
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'coin-counter-' + m.id.replace(/_/g, '-') + '.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        } catch (e2) {
+          copyMedallionText(m, note);
+          return;
+        }
+        ensureEarnedRecord(m);
+        refreshState();
+        renderAll('', null);
+        setMedStatus('Card ready — check your share sheet');
+      }
+
+      medSave.addEventListener('click', saveMedallionNote);
+      medCopy.addEventListener('click', function () {
+        var m = milestoneById(selectedMed);
+        if (m) copyMedallionText(m, (medNote.value || '').trim());
+      });
+      medShare.addEventListener('click', shareMedallion);
+      medClose.addEventListener('click', closeMedallion);
+      medCoin.addEventListener('click', flipMedallion);
+      medCoin.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          flipMedallion();
+        }
+      });
+      medNote.addEventListener('input', function () {
+        var m = milestoneById(selectedMed);
+        if (!m) return;
+        var text = (medNote.value || '').trim();
+        medBackLine.textContent = text ? text : ('Cumulative day ' + m.days);
+        setMedStatus('');
+      });
+
+      medPlain.addEventListener('click', function () {
+        try {
+          var sel = window.getSelection && window.getSelection();
+          if (sel && document.createRange) {
+            var range = document.createRange();
+            range.selectNodeContents(medPlain);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        } catch (e) { /* selecting is a nicety; long-press still works */ }
+      });
+
+      Object.keys(medEls).forEach(function (id) {
+        medEls[id].addEventListener('click', function () {
+          var m = milestoneById(id);
+          if (!m) return;
+          if (!isUnlocked(m)) {
+            var left = m.days - cumulative;
+            showToast(left + (left === 1 ? ' more day to ' : ' more days to ') + m.title, false, TOAST_PLAIN_MS);
+            return;
+          }
+          openMedallion(id);
+        });
+      });
+
+      function openCabinet() {
+        syncDayIfNeeded();
+        hideToast();
+        selectedMed = null;
+        medDetail.hidden = true;
+        renderCabinet();
+        cabinet.hidden = false;
+        try { cabSheet.scrollTop = 0; } catch (e) { /* ignore */ }
+        try { cabSheet.focus(); } catch (e2) { /* ignore */ }
+      }
+
+      function closeCabinet() {
+        cabinet.hidden = true;
+        selectedMed = null;
+        medDetail.hidden = true;
+        renderCabinet();
+      }
+
+      openCabinetBtn.addEventListener('click', openCabinet);
+      cabClose.addEventListener('click', closeCabinet);
+      cabinet.addEventListener('click', function (e) {
+        if (e.target === cabinet) closeCabinet();
+      });
+
+      /* ---- Reset all: in-page modal, preserves past days & medallions unless wiped on purpose ---- */
+
+      function openResetModal(mode) {
+        hideToast();
+        resetMode = mode === 'wipe' ? 'wipe' : 'coins';
+        if (resetMode === 'wipe') {
+          resetTitle.textContent = 'Erase all history?';
+          resetBody.textContent = 'Every coin count, past day, medallion, reflection and meeting note will be erased. You can still undo for 5 seconds.';
+          resetGo.textContent = 'Erase everything';
+          wipeLink.hidden = true;
+        } else {
+          resetTitle.textContent = 'Reset coin counts?';
+          resetBody.textContent = 'Coin counts go back to 0. Past days and earned medallions stay, and you can undo for 5 seconds.';
+          resetGo.textContent = 'Reset coins';
+          wipeLink.hidden = false;
+        }
+        resetModal.hidden = false;
+        try { resetGo.focus(); } catch (e) { /* ignore */ }
+      }
+
+      function persistUnlockedRecords() {
+        var e = readEarned();
+        var changed = false;
+        MILESTONES.forEach(function (m) {
+          if (!e[m.id] && cumulative >= m.days) {
+            e[m.id] = { date: earnedDateFor(m) };
+            changed = true;
+          }
+        });
+        if (changed) writeRaw(MILESTONE_KEY, JSON.stringify(e));
+      }
+
+      function doResetCoins() {
+        syncDayIfNeeded();
+        hideToast();
+        var snap = snapshotCoinKeys();
+        persistUnlockedRecords();
+        COUNT_KEYS.forEach(function (k) { writeRaw(k, '0'); });
+        writeRaw(dayStorageKey(currentDay), '0');
+        refreshState();
+        if (selectedMed && !isUnlocked(milestoneById(selectedMed))) closeMedallion();
+        renderAll('pop-soft', null);
+        armPending({ type: 'reset', snapshot: snap, day: currentDay, expires: Date.now() + UNDO_MS });
+        showToast('All coin counts reset', true);
+      }
+
+      function doWipeAll() {
+        syncDayIfNeeded();
+        hideToast();
+        var snap = snapshotCoinKeys();
+        currentCoinStorageKeys().forEach(function (k) { removeRaw(k); });
+        COUNT_KEYS.forEach(function (k) { removeRaw(k); });
+        refreshState();
+        selectedMed = null;
+        medDetail.hidden = true;
+        renderAll('pop-soft', null);
+        armPending({ type: 'reset', snapshot: snap, day: currentDay, expires: Date.now() + UNDO_MS });
+        showToast('All history erased', true);
+      }
+
+      resetBtn.addEventListener('click', function () { openResetModal('coins'); });
+      wipeLink.addEventListener('click', function () { openResetModal('wipe'); });
+      resetCancel.addEventListener('click', function () { resetModal.hidden = true; });
+      resetGo.addEventListener('click', function () {
+        resetModal.hidden = true;
+        if (resetMode === 'wipe') doWipeAll();
+        else doResetCoins();
+      });
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) resetModal.hidden = true;
+      });
+
+      /* ---- sound toggle ---- */
+
+      soundBtn.addEventListener('click', function () {
+        soundOn = !soundIsOn();
+        writeRaw(SOUND_KEY, soundOn ? '1' : '0');
+        renderSound();
+        if (soundOn) playFlipTick();
+      });
+
+      /* ---- Escape closes the top sheet ---- */
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' && e.key !== 'Esc') return;
+        if (!resetModal.hidden) { resetModal.hidden = true; return; }
+        if (!ceremony.hidden) { closeCeremony(); return; }
+        if (!cabinet.hidden) { closeCabinet(); }
+      });
 
       /* ---- keep Today in step across the 5 AM rollover ---- */
 
@@ -1037,7 +3415,45 @@
 
       /* ---- first paint (reads only; writes nothing) ---- */
 
-      renderAll('');
+      refreshState();
+      renderAll('', null);
+
+      /* ---- Copy my total (standalone PWA: no Jelly chat, copies a summary instead) ---- */
+
+      var shareBtn = document.getElementById('shareBtn');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          syncDayIfNeeded();
+          var total = totalNow();
+          var today = todayCount;
+          var parts = [];
+          COUNT_KEYS.forEach(function (k) {
+            if (counts[k] > 0) {
+              parts.push(counts[k] + '× ' + (nameEls[k] ? nameEls[k].textContent : (TYPES[k] ? TYPES[k].label : k)));
+            }
+          });
+          var un = unlockedCount();
+          var text = 'Coin Counter — ' + total + (total === 1 ? ' coin' : ' coins') + ' total, ' +
+            today + (today === 1 ? ' coin' : ' coins') + ' today · ' +
+            cumulative + (cumulative === 1 ? ' cumulative day' : ' cumulative days') + ' · ' +
+            un + '/' + MILESTONES.length + ' medallions' +
+            (parts.length ? ' (' + parts.join(', ') + ')' : '') +
+            ' · No deductions · No broken streaks';
+          copyText(text).then(function () {
+            showToast('Copied · ' + total + (total === 1 ? ' coin' : ' coins'), false, TOAST_PLAIN_MS);
+          }, function () {
+            showToast('Could not copy the total', false, TOAST_PLAIN_MS);
+          });
+        });
+      }
+
+      /* ---- service worker (offline shell) ---- */
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
