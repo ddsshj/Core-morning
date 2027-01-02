@@ -2785,30 +2785,46 @@
 
       /* ---- Undo (toast or ceremony sheet) ---- */
 
-      function snapshotCoinKeys() {
-        var snap = {};
-        storageKeys().forEach(function (k) {
-          if (k.indexOf('coin_') === 0 && k !== SOUND_KEY) snap[k] = readRaw(k);
-        });
-        COUNT_KEYS.concat([MILESTONE_KEY, DAY_INDEX_KEY, dayStorageKey(currentDay), meetingKey(currentDay), SOUND_KEY]).forEach(function (k) {
-          if (k === SOUND_KEY) return;
-          if (!Object.prototype.hasOwnProperty.call(snap, k)) {
-            var v = readRaw(k);
-            if (v !== null) snap[k] = v;
-          }
-        });
-        return snap;
+      function indexedDays() {
+        var set = {};
+        set[currentDay] = true;
+        var idx = parseJson(readRaw(DAY_INDEX_KEY), []);
+        if (Array.isArray(idx)) {
+          idx.forEach(function (d) {
+            if (typeof d === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)) set[d] = true;
+          });
+        }
+        days.forEach(function (d) { set[d] = true; });
+        return Object.keys(set);
       }
 
-      function currentCoinStorageKeys() {
+      /* Every key this page may have saved, even where localStorage key enumeration is unavailable. */
+      function knownCoinKeys() {
         var keys = {};
         storageKeys().forEach(function (k) {
           if (k.indexOf('coin_') === 0 && k !== SOUND_KEY) keys[k] = true;
         });
-        COUNT_KEYS.concat([MILESTONE_KEY, DAY_INDEX_KEY, dayStorageKey(currentDay), meetingKey(currentDay)]).forEach(function (k) {
-          if (readRaw(k) !== null) keys[k] = true;
+        COUNT_KEYS.forEach(function (k) { if (readRaw(k) !== null) keys[k] = true; });
+        if (readRaw(MILESTONE_KEY) !== null) keys[MILESTONE_KEY] = true;
+        if (readRaw(DAY_INDEX_KEY) !== null) keys[DAY_INDEX_KEY] = true;
+        indexedDays().forEach(function (d) {
+          if (readRaw(dayStorageKey(d)) !== null) keys[dayStorageKey(d)] = true;
+          if (readRaw(meetingKey(d)) !== null) keys[meetingKey(d)] = true;
+        });
+        MILESTONES.forEach(function (m) {
+          if (readRaw(noteKey(m.id)) !== null) keys[noteKey(m.id)] = true;
         });
         return Object.keys(keys);
+      }
+
+      function snapshotCoinKeys() {
+        var snap = {};
+        knownCoinKeys().forEach(function (k) { snap[k] = readRaw(k); });
+        return snap;
+      }
+
+      function currentCoinStorageKeys() {
+        return knownCoinKeys();
       }
 
       function restoreCoinKeys(snap) {
