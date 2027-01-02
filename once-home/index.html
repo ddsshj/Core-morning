@@ -547,7 +547,156 @@
         height: 22px;
       }
     }
-  </style>
+  
+    /* ---- skip control ---- */
+    .step-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      flex: 1 0 76px;
+      min-height: 76px;
+    }
+    .step-row .step {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+
+    /* ---- skip control ---- */
+    .skip-btn {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      padding: 4px 2px 5px;
+      flex: 0 0 50px;
+      width: 50px;
+      height: 56px;
+      align-self: center;
+      border-radius: 18px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .skip-btn:active {
+      transform: scale(.94);
+    }
+    .skip-btn:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+    .skip-btn[aria-pressed="true"] {
+      background: var(--quiet);
+      color: var(--card);
+    }
+    .skip-btn[aria-pressed="true"] .skip-label {
+      font-size: 10px;
+      letter-spacing: -0.02em;
+    }
+    .skip-ico {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .skip-label {
+      white-space: nowrap;
+    }
+    .skip-note {
+      display: none;
+      align-self: flex-start;
+      align-items: center;
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--quiet);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .step[data-state="skipped"] {
+      background: var(--fill);
+      color: var(--quiet);
+    }
+    .step[data-state="skipped"] .label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .7;
+    }
+    .step[data-state="skipped"] .cue {
+      display: none;
+    }
+    .step[data-state="skipped"] .skip-note {
+      display: inline-flex;
+    }
+    .step[data-state="skipped"] .num {
+      background: var(--card);
+      color: var(--faint);
+    }
+    .step[data-state="skipped"] .pic,
+    .step[data-state="skipped"] .pic-badge,
+    .step[data-state="skipped"] .icon-box {
+      opacity: .45;
+      filter: grayscale(1);
+      transform: scale(.94);
+    }
+    .step[data-state="skipped"] .status {
+      border-style: dashed;
+      border-color: var(--faint);
+    }
+    .connector.skipped {
+      color: var(--faint);
+    }
+
+    .copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .copy .label {
+      flex: 0 0 auto;
+    }
+    .cue {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--quiet);
+      overflow-wrap: break-word;
+    }
+    .step[data-state="next"] .cue {
+      color: var(--on-key-quiet);
+    }
+    .step[data-state="done"] .cue {
+      color: var(--done-text);
+      opacity: .72;
+    }
+
+</style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -613,79 +762,133 @@
     </header>
 
     <section class="flow" id="flow" aria-label="Once home flowchart">
-      <button type="button" class="step" data-step="1" data-state="next" aria-pressed="false">
-        <span class="num">1</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-pot"></use></svg></span>
-        <span class="label">Start preparing dinner</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="1" data-state="next" aria-pressed="false">
+          <span class="num">1</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-pot"></use></svg></span>
+          <span class="copy">
+            <span class="label">Start preparing dinner</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="1" data-title="Start preparing dinner" aria-pressed="false" aria-label="Skip: Start preparing dinner">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
 
       <div class="connector" data-after="1" aria-hidden="true">
         <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
       </div>
 
-      <button type="button" class="step" data-step="2" data-state="todo" aria-pressed="false">
-        <span class="num">2</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bag-out"></use></svg></span>
-        <span class="label">Take out planner, medication and lunch box</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="2" data-state="todo" aria-pressed="false">
+          <span class="num">2</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bag-out"></use></svg></span>
+          <span class="copy">
+            <span class="label">Take out planner, medication and lunch box</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="2" data-title="Take out planner, medication and lunch box" aria-pressed="false" aria-label="Skip: Take out planner, medication and lunch box">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
 
       <div class="connector" data-after="2" aria-hidden="true">
         <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
       </div>
 
-      <button type="button" class="step" data-step="3" data-state="todo" aria-pressed="false">
-        <span class="num">3</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bed"></use></svg></span>
-        <span class="label">Bedroom: put away bag &amp; hang coat &amp; change</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="3" data-state="todo" aria-pressed="false">
+          <span class="num">3</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bed"></use></svg></span>
+          <span class="copy">
+            <span class="label">Bedroom: put away bag &amp; hang coat &amp; change</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="3" data-title="Bedroom: put away bag &amp; hang coat &amp; change" aria-pressed="false" aria-label="Skip: Bedroom: put away bag &amp; hang coat &amp; change">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
 
       <div class="connector" data-after="3" aria-hidden="true">
         <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
       </div>
 
-      <button type="button" class="step" data-step="4" data-state="todo" aria-pressed="false">
-        <span class="num">4</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sparkles"></use></svg></span>
-        <span class="label">Clean pet pee&amp;poo&amp;litter box</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="4" data-state="todo" aria-pressed="false">
+          <span class="num">4</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sparkles"></use></svg></span>
+          <span class="copy">
+            <span class="label">Clean pet pee&amp;poo&amp;litter box</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="4" data-title="Clean pet pee&amp;poo&amp;litter box" aria-pressed="false" aria-label="Skip: Clean pet pee&amp;poo&amp;litter box">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
 
       <div class="connector" data-after="4" aria-hidden="true">
         <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
       </div>
 
-      <button type="button" class="step" data-step="5" data-state="todo" aria-pressed="false">
-        <span class="num">5</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bowl"></use></svg></span>
-        <span class="label">Clean and refill pet food and water bowls</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="5" data-state="todo" aria-pressed="false">
+          <span class="num">5</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-bowl"></use></svg></span>
+          <span class="copy">
+            <span class="label">Clean and refill pet food and water bowls</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="5" data-title="Clean and refill pet food and water bowls" aria-pressed="false" aria-label="Skip: Clean and refill pet food and water bowls">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
 
       <div class="connector" data-after="5" aria-hidden="true">
         <svg class="glyph"><use href="#glyph-chevron-down"></use></svg>
       </div>
 
-      <button type="button" class="step" data-step="6" data-state="todo" aria-pressed="false">
-        <span class="num">6</span>
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-washer"></use></svg></span>
-        <span class="label">Start laundry, if necessary</span>
-        <span class="status" aria-hidden="true">
-          <svg class="glyph"><use href="#glyph-check"></use></svg>
-        </span>
-      </button>
+      <div class="step-row">
+        <button type="button" class="step" data-step="6" data-state="todo" aria-pressed="false">
+          <span class="num">6</span>
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-washer"></use></svg></span>
+          <span class="copy">
+            <span class="label">Start laundry, if necessary</span>
+            <span class="skip-note">Skipped</span>
+          </span>
+          <span class="status" aria-hidden="true">
+            <svg class="glyph"><use href="#glyph-check"></use></svg>
+          </span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="6" data-title="Start laundry, if necessary" aria-pressed="false" aria-label="Skip: Start laundry, if necessary">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">Skip</span>
+        </button>
+      </div>
     </section>
 
     <div class="done-bar" id="doneBar" role="status" aria-live="polite">
@@ -699,10 +902,15 @@
     <button type="button" class="toast-undo" id="undoBtn">Undo</button>
   </div>
 
-  <script>
+    <script>
     (function () {
+
       const STEPS = ["1", "2", "3", "4", "5", "6"];
       const keyFor = (id) => "once_home_" + id;
+      const skipKeyFor = (id) => "once_home_skip_" + id;
+
+      const SKIP_TEXT = "Skip";
+      const SKIPPED_TEXT = "Skipped";
 
       const RESET_HOUR = 5; // Day rolls over at 05:00 local time
 
@@ -745,15 +953,17 @@
 
       let currentDay = todayKey();
       const done = {};
-
+      const skipped = {};
       function loadState() {
         currentDay = todayKey();
         for (const id of STEPS) {
           done[id] = safeGet(keyFor(id)) === currentDay;
+          skipped[id] = safeGet(skipKeyFor(id)) === currentDay;
         }
       }
 
       const buttons = Array.from(document.querySelectorAll(".step"));
+      const skipButtons = Array.from(document.querySelectorAll(".skip-btn"));
       const connectors = Array.from(document.querySelectorAll(".connector"));
       const progressText = document.getElementById("progressText");
       const resetBtn = document.getElementById("resetBtn");
@@ -767,20 +977,26 @@
 
       function render() {
         let count = 0;
+        let skipCount = 0;
         let firstUndone = null;
         for (const id of STEPS) {
           if (done[id]) {
             count++;
+          } else if (skipped[id]) {
+            skipCount++;
           } else if (firstUndone === null) {
             firstUndone = id;
           }
         }
+        const activeTotal = STEPS.length - skipCount;
 
         for (const btn of buttons) {
           const id = btn.dataset.step;
           let state = "todo";
           if (done[id]) {
             state = "done";
+          } else if (skipped[id]) {
+            state = "skipped";
           } else if (id === firstUndone) {
             state = "next";
           }
@@ -788,22 +1004,32 @@
           btn.setAttribute("aria-pressed", done[id] ? "true" : "false");
         }
 
+        for (const sbtn of skipButtons) {
+          const id = sbtn.dataset.skip;
+          const on = Boolean(skipped[id]);
+          sbtn.setAttribute("aria-pressed", on ? "true" : "false");
+          const lbl = sbtn.querySelector(".skip-label");
+          if (lbl) lbl.textContent = on ? SKIPPED_TEXT : SKIP_TEXT;
+          sbtn.setAttribute("aria-label", (on ? "Unskip: " : "Skip: ") + (sbtn.dataset.title || ""));
+        }
+
         for (const conn of connectors) {
           const afterId = conn.dataset.after;
           conn.classList.toggle("done", Boolean(done[afterId]));
+          conn.classList.toggle("skipped", Boolean(skipped[afterId]));
         }
 
-        if (count === STEPS.length) {
-          progressText.textContent = "Done";
+        if (count + skipCount === STEPS.length) {
+          progressText.textContent = skipCount ? "Done · " + skipCount + " skipped" : "Done";
           progressText.classList.add("complete");
           doneBar.classList.add("show");
         } else {
-          progressText.textContent = count + " / " + STEPS.length;
+          progressText.textContent = count + " / " + activeTotal + (skipCount ? " · " + skipCount + " skipped" : "");
           progressText.classList.remove("complete");
           doneBar.classList.remove("show");
         }
 
-        resetBtn.disabled = count === 0;
+        resetBtn.disabled = count === 0 && skipCount === 0;
       }
 
       function hideToast() {
@@ -820,11 +1046,19 @@
         toastTimer = setTimeout(hideToast, 4000);
       }
 
+      function purgeStaleSkipKeys() {
+        for (const id of STEPS) {
+          const v = safeGet(skipKeyFor(id));
+          if (v !== null && v !== currentDay) safeRemove(skipKeyFor(id));
+        }
+      }
+
       function syncDayIfNeeded() {
         if (todayKey() !== currentDay) {
           lastSnapshot = null;
           hideToast();
           loadState();
+          purgeStaleSkipKeys();
           render();
         }
       }
@@ -841,6 +1075,10 @@
       function toggleStep(id) {
         syncDayIfNeeded();
         hideToast();
+        if (skipped[id]) {
+          skipped[id] = false;
+          safeRemove(skipKeyFor(id));
+        }
         done[id] = !done[id];
         if (done[id]) {
           safeSet(keyFor(id), todayKey());
@@ -850,15 +1088,35 @@
         render();
       }
 
+      function toggleSkip(id) {
+        syncDayIfNeeded();
+        hideToast();
+        if (skipped[id]) {
+          skipped[id] = false;
+          safeRemove(skipKeyFor(id));
+        } else {
+          skipped[id] = true;
+          safeSet(skipKeyFor(id), todayKey());
+          if (done[id]) {
+            done[id] = false;
+            safeRemove(keyFor(id));
+          }
+        }
+        render();
+      }
+
       function resetAll() {
         syncDayIfNeeded();
-        const anyDone = STEPS.some((id) => done[id]);
+        const anyDone = STEPS.some((id) => done[id] || skipped[id]);
         if (!anyDone) return;
-        lastSnapshot = {};
+        lastSnapshot = { steps: {}, skipped: {} };
         for (const id of STEPS) {
-          lastSnapshot[id] = done[id];
+          lastSnapshot.steps[id] = done[id];
+          lastSnapshot.skipped[id] = skipped[id];
           done[id] = false;
+          skipped[id] = false;
           safeRemove(keyFor(id));
+          safeRemove(skipKeyFor(id));
         }
         render();
         showUndoToast();
@@ -869,11 +1127,17 @@
         const today = todayKey();
         currentDay = today;
         for (const id of STEPS) {
-          done[id] = Boolean(lastSnapshot[id]);
+          done[id] = Boolean(lastSnapshot.steps[id]);
+          skipped[id] = Boolean(lastSnapshot.skipped[id]);
           if (done[id]) {
             safeSet(keyFor(id), today);
           } else {
             safeRemove(keyFor(id));
+          }
+          if (skipped[id]) {
+            safeSet(skipKeyFor(id), today);
+          } else {
+            safeRemove(skipKeyFor(id));
           }
         }
         lastSnapshot = null;
@@ -883,6 +1147,9 @@
 
       for (const btn of buttons) {
         btn.addEventListener("click", () => toggleStep(btn.dataset.step));
+      }
+      for (const sbtn of skipButtons) {
+        sbtn.addEventListener("click", () => toggleSkip(sbtn.dataset.skip));
       }
 
       resetBtn.addEventListener("click", resetAll);

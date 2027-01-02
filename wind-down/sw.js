@@ -1,4 +1,4 @@
-const CACHE_NAME = "wind-down-v5";
+const CACHE_NAME = "wind-down-v6";
 const ASSETS = [
   "./",
   "./index.html",

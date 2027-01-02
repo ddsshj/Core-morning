@@ -277,7 +277,166 @@
       appearance: none; border: 0; background: var(--on-key-fill); color: var(--on-key);
       min-height: 32px; padding: 0 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
     }
-  </style>
+  
+    /* ---- skip control ---- */
+    .anchor-row,
+    .item-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+    .anchor-row .anchor,
+    .item-row .item {
+      flex: 1 1 auto;
+      width: auto;
+      min-width: 0;
+    }
+    .item-row.hidden {
+      display: none;
+    }
+    .anchor[data-skipped="true"],
+    .item[data-skipped="true"] {
+      background: var(--fill);
+      color: var(--quiet);
+    }
+    .anchor[data-skipped="true"] .label,
+    .item[data-skipped="true"] .label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .7;
+    }
+    .anchor[data-skipped="true"] .cue,
+    .item[data-skipped="true"] .cue {
+      display: none;
+    }
+    .anchor[data-skipped="true"] .skip-note,
+    .item[data-skipped="true"] .skip-note {
+      display: inline-flex;
+    }
+    .anchor[data-skipped="true"] .pic,
+    .item[data-skipped="true"] .pic,
+    .anchor[data-skipped="true"] .icon-box,
+    .item[data-skipped="true"] .icon-box {
+      opacity: .45;
+      filter: grayscale(1);
+      transform: scale(.94);
+    }
+    .anchor[data-skipped="true"] .status,
+    .item[data-skipped="true"] .status {
+      border-style: dashed;
+      border-color: var(--faint);
+    }
+
+    /* ---- skip control ---- */
+    .skip-btn {
+      appearance: none;
+      border: 0;
+      margin: 0;
+      padding: 4px 2px 5px;
+      flex: 0 0 50px;
+      width: 50px;
+      height: 56px;
+      align-self: center;
+      border-radius: 18px;
+      background: var(--fill);
+      color: var(--quiet);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 120ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+    }
+    .skip-btn:active {
+      transform: scale(.94);
+    }
+    .skip-btn:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+    .skip-btn[aria-pressed="true"] {
+      background: var(--quiet);
+      color: var(--card);
+    }
+    .skip-btn[aria-pressed="true"] .skip-label {
+      font-size: 10px;
+      letter-spacing: -0.02em;
+    }
+    .skip-ico {
+      width: 17px;
+      height: 17px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .skip-label {
+      white-space: nowrap;
+    }
+    .skip-note {
+      display: none;
+      align-self: flex-start;
+      align-items: center;
+      width: fit-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--quiet);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .step[data-state="skipped"] {
+      background: var(--fill);
+      color: var(--quiet);
+    }
+    .step[data-state="skipped"] .label {
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+      opacity: .7;
+    }
+    .step[data-state="skipped"] .cue {
+      display: none;
+    }
+    .step[data-state="skipped"] .skip-note {
+      display: inline-flex;
+    }
+    .step[data-state="skipped"] .num {
+      background: var(--card);
+      color: var(--faint);
+    }
+    .step[data-state="skipped"] .pic,
+    .step[data-state="skipped"] .pic-badge,
+    .step[data-state="skipped"] .icon-box {
+      opacity: .45;
+      filter: grayscale(1);
+      transform: scale(.94);
+    }
+    .step[data-state="skipped"] .status {
+      border-style: dashed;
+      border-color: var(--faint);
+    }
+    .connector.skipped {
+      color: var(--faint);
+    }
+
+</style>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -318,14 +477,20 @@
     </header>
 
     <div class="sec-label">고정 필수 · 2월까지 매일 5분이라도</div>
-    <button type="button" class="anchor" id="anchorNursing" data-id="nursing" data-done="false" aria-pressed="false">
-      <span class="icon-box" aria-hidden="true"><svg><use href="#icon-med"></use></svg></span>
-      <span class="copy">
-        <span class="label">간호학과 입시 준비</span>
-        <span class="cue">Open 1 note or 1 question only — 5 min counts</span>
-      </span>
-      <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-    </button>
+    <div class="anchor-row">
+      <button type="button" class="anchor" id="anchorNursing" data-id="nursing" data-done="false" aria-pressed="false">
+        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-med"></use></svg></span>
+        <span class="copy">
+          <span class="label">간호학과 입시 준비</span>
+          <span class="cue">Open 1 note or 1 question only — 5 min counts</span><span class="skip-note">스킵됨</span>
+        </span>
+        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+      </button>
+      <button type="button" class="skip-btn" data-skip="nursing" data-title="간호학과 입시 준비" aria-pressed="false" aria-label="스킵: 간호학과 입시 준비">
+        <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+        <span class="skip-label">스킵</span>
+      </button>
+    </div>
 
     <div class="divider">+ 픽원 1개 (0개도 OK)</div>
 
@@ -354,65 +519,125 @@
     </div>
 
     <section class="menu-list" id="menuList" aria-label="Optional menu">
-      <button type="button" class="item" data-id="job" data-cat="priority" data-icon="#icon-job" data-title="주말 알바 찾기" data-cue="Check 19:00 email — star 1 post max">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-job"></use></svg></span>
-        <span class="copy"><span class="label">주말 알바 찾기</span><span class="cue">Check 19:00 email — star 1 post max</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="job" data-cat="priority" data-icon="#icon-job" data-title="주말 알바 찾기" data-cue="Check 19:00 email — star 1 post max">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-job"></use></svg></span>
+          <span class="copy"><span class="label">주말 알바 찾기</span><span class="cue">Check 19:00 email — star 1 post max</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="job" data-title="주말 알바 찾기" aria-pressed="false" aria-label="스킵: 주말 알바 찾기">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item" data-id="debate" data-cat="priority" data-icon="#icon-debate" data-title="BP Debate (과외 핵심)" data-cue="Watch 5 min or jot 1 argument only">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-debate"></use></svg></span>
-        <span class="copy"><span class="label">BP Debate (과외 핵심)</span><span class="cue">Watch 5 min or jot 1 argument only</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="debate" data-cat="priority" data-icon="#icon-debate" data-title="BP Debate (과외 핵심)" data-cue="Watch 5 min or jot 1 argument only">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-debate"></use></svg></span>
+          <span class="copy"><span class="label">BP Debate (과외 핵심)</span><span class="cue">Watch 5 min or jot 1 argument only</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="debate" data-title="BP Debate (과외 핵심)" aria-pressed="false" aria-label="스킵: BP Debate (과외 핵심)">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item" data-id="finance" data-cat="priority" data-icon="#icon-finance" data-title="개인금융 강의" data-cue="Play 5–10 min at 1.25x — stop anytime">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-finance"></use></svg></span>
-        <span class="copy"><span class="label">개인금융 강의</span><span class="cue">Play 5–10 min at 1.25x — stop anytime</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="finance" data-cat="priority" data-icon="#icon-finance" data-title="개인금융 강의" data-cue="Play 5–10 min at 1.25x — stop anytime">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-finance"></use></svg></span>
+          <span class="copy"><span class="label">개인금융 강의</span><span class="cue">Play 5–10 min at 1.25x — stop anytime</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="finance" data-title="개인금융 강의" aria-pressed="false" aria-label="스킵: 개인금융 강의">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item" data-id="math" data-cat="priority" data-icon="#icon-math" data-title="중고등 수학 강의" data-cue="1 short concept clip only — no drills needed">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-math"></use></svg></span>
-        <span class="copy"><span class="label">중고등 수학 강의</span><span class="cue">1 short concept clip only — no drills needed</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="math" data-cat="priority" data-icon="#icon-math" data-title="중고등 수학 강의" data-cue="1 short concept clip only — no drills needed">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-math"></use></svg></span>
+          <span class="copy"><span class="label">중고등 수학 강의</span><span class="cue">1 short concept clip only — no drills needed</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="math" data-title="중고등 수학 강의" aria-pressed="false" aria-label="스킵: 중고등 수학 강의">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item" data-id="phil" data-cat="priority" data-icon="#icon-book" data-title="서양철학 책 · 강의" data-cue="Read 3 pages or watch 5 min">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-book"></use></svg></span>
-        <span class="copy"><span class="label">서양철학 책 · 강의</span><span class="cue">Read 3 pages or watch 5 min</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="phil" data-cat="priority" data-icon="#icon-book" data-title="서양철학 책 · 강의" data-cue="Read 3 pages or watch 5 min">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-book"></use></svg></span>
+          <span class="copy"><span class="label">서양철학 책 · 강의</span><span class="cue">Read 3 pages or watch 5 min</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="phil" data-title="서양철학 책 · 강의" aria-pressed="false" aria-label="스킵: 서양철학 책 · 강의">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item" data-id="planner" data-cat="priority" data-icon="#icon-note" data-title="플래너 · 잡생각 기록" data-cue="Write 3 messy lines — neatness banned">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-note"></use></svg></span>
-        <span class="copy"><span class="label">플래너 · 잡생각 기록</span><span class="cue">Write 3 messy lines — neatness banned</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row" data-cat="priority">
+        <button type="button" class="item" data-id="planner" data-cat="priority" data-icon="#icon-note" data-title="플래너 · 잡생각 기록" data-cue="Write 3 messy lines — neatness banned">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-note"></use></svg></span>
+          <span class="copy"><span class="label">플래너 · 잡생각 기록</span><span class="cue">Write 3 messy lines — neatness banned</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="planner" data-title="플래너 · 잡생각 기록" aria-pressed="false" aria-label="스킵: 플래너 · 잡생각 기록">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item hidden" data-id="sew" data-cat="fun" data-icon="#icon-sew" data-title="손바느질 (강아지 옷 수선)" data-cue="Thread needle &amp; sew 1 seam only">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sew"></use></svg></span>
-        <span class="copy"><span class="label">손바느질 (강아지 옷 수선)</span><span class="cue">Thread needle &amp; sew 1 seam only</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row hidden" data-cat="fun">
+        <button type="button" class="item" data-id="sew" data-cat="fun" data-icon="#icon-sew" data-title="손바느질 (강아지 옷 수선)" data-cue="Thread needle &amp; sew 1 seam only">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sew"></use></svg></span>
+          <span class="copy"><span class="label">손바느질 (강아지 옷 수선)</span><span class="cue">Thread needle &amp; sew 1 seam only</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="sew" data-title="손바느질 (강아지 옷 수선)" aria-pressed="false" aria-label="스킵: 손바느질 (강아지 옷 수선)">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item hidden" data-id="sing" data-cat="fun" data-icon="#icon-sing" data-title="노래 부르기 연습" data-cue="Just sing or hum 1 favorite song">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sing"></use></svg></span>
-        <span class="copy"><span class="label">노래 부르기 연습</span><span class="cue">Just sing or hum 1 favorite song</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row hidden" data-cat="fun">
+        <button type="button" class="item" data-id="sing" data-cat="fun" data-icon="#icon-sing" data-title="노래 부르기 연습" data-cue="Just sing or hum 1 favorite song">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-sing"></use></svg></span>
+          <span class="copy"><span class="label">노래 부르기 연습</span><span class="cue">Just sing or hum 1 favorite song</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="sing" data-title="노래 부르기 연습" aria-pressed="false" aria-label="스킵: 노래 부르기 연습">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item hidden" data-id="blog" data-cat="fun" data-icon="#icon-blog" data-title="블로그" data-cue="Type 1 ugly draft sentence">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-blog"></use></svg></span>
-        <span class="copy"><span class="label">블로그</span><span class="cue">Type 1 ugly draft sentence</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row hidden" data-cat="fun">
+        <button type="button" class="item" data-id="blog" data-cat="fun" data-icon="#icon-blog" data-title="블로그" data-cue="Type 1 ugly draft sentence">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-blog"></use></svg></span>
+          <span class="copy"><span class="label">블로그</span><span class="cue">Type 1 ugly draft sentence</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="blog" data-title="블로그" aria-pressed="false" aria-label="스킵: 블로그">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
 
-      <button type="button" class="item hidden" data-id="spanish" data-cat="fun" data-icon="#icon-spanish" data-title="스페인어 공부" data-cue="1 tiny lesson or 3 words">
-        <span class="icon-box" aria-hidden="true"><svg><use href="#icon-spanish"></use></svg></span>
-        <span class="copy"><span class="label">스페인어 공부</span><span class="cue">1 tiny lesson or 3 words</span></span>
-        <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
-      </button>
+      <div class="item-row hidden" data-cat="fun">
+        <button type="button" class="item" data-id="spanish" data-cat="fun" data-icon="#icon-spanish" data-title="스페인어 공부" data-cue="1 tiny lesson or 3 words">
+          <span class="icon-box" aria-hidden="true"><svg><use href="#icon-spanish"></use></svg></span>
+          <span class="copy"><span class="label">스페인어 공부</span><span class="cue">1 tiny lesson or 3 words</span><span class="skip-note">스킵됨</span></span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+        <button type="button" class="skip-btn" data-skip="spanish" data-title="스페인어 공부" aria-pressed="false" aria-label="스킵: 스페인어 공부">
+          <svg class="skip-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M6.2 17.8 17.8 6.2"></path></svg>
+          <span class="skip-label">스킵</span>
+        </button>
+      </div>
     </section>
 
     <div class="win-bar" id="winBar" role="status" aria-live="polite"></div>
@@ -423,10 +648,13 @@
     <button type="button" class="toast-undo" id="undoBtn">Undo</button>
   </div>
 
-  <script>
+    <script>
     (function () {
+
       const anchor = document.getElementById("anchorNursing");
       const items = Array.from(document.querySelectorAll(".item"));
+      const itemRows = Array.from(document.querySelectorAll(".item-row"));
+      const skipButtons = Array.from(document.querySelectorAll(".skip-btn"));
       const tabs = Array.from(document.querySelectorAll(".tab"));
       const progressText = document.getElementById("progressText");
       const resetBtn = document.getElementById("resetBtn");
@@ -444,6 +672,10 @@
       const OPT_IDS = items.map((el) => el.dataset.id);
       const ALL_IDS = ["nursing", ...OPT_IDS];
       const keyFor = (id) => "pick_one_" + id;
+      const skipKeyFor = (id) => "pick_one_skip_" + id;
+
+      const SKIP_TEXT = "스킵";
+      const SKIPPED_TEXT = "스킵됨";
 
       const RESET_HOUR = 5; // Day rolls over at 05:00 local time
 
@@ -463,40 +695,78 @@
         if (next <= now) next.setDate(next.getDate() + 1);
         return Math.max(1000, next.getTime() - now.getTime());
       }
-      function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-      function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-      function safeRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+      function safeGet(key) {
+        try {
+          return localStorage.getItem(key);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+        } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        try {
+          localStorage.removeItem(key);
+        } catch (e) {}
+      }
 
       let currentDay = todayKey();
       let activeCat = "priority";
       let pickedId = null;
       const done = {};
+      const skipped = {};
       let lastSnapshot = null;
       let toastTimer = null;
 
       function loadState() {
         currentDay = todayKey();
-        for (const id of ALL_IDS) done[id] = safeGet(keyFor(id)) === currentDay;
+        for (const id of ALL_IDS) {
+          done[id] = safeGet(keyFor(id)) === currentDay;
+          skipped[id] = safeGet(skipKeyFor(id)) === currentDay;
+        }
       }
 
       function render() {
         const anchorDone = Boolean(done.nursing);
-        const optCount = OPT_IDS.filter((id) => done[id]).length;
-        const totalDone = (anchorDone ? 1 : 0) + optCount;
+        const anchorSkipped = Boolean(skipped.nursing);
+        const optDone = OPT_IDS.filter((id) => done[id]).length;
+        const optSkipped = OPT_IDS.filter((id) => skipped[id]).length;
+        const totalDone = (anchorDone ? 1 : 0) + optDone;
 
         anchor.dataset.done = anchorDone ? "true" : "false";
+        anchor.dataset.skipped = anchorSkipped ? "true" : "false";
         anchor.setAttribute("aria-pressed", anchorDone ? "true" : "false");
 
-        for (const tab of tabs) tab.setAttribute("aria-selected", tab.dataset.cat === activeCat ? "true" : "false");
+        for (const tab of tabs) {
+          tab.setAttribute("aria-selected", tab.dataset.cat === activeCat ? "true" : "false");
+        }
+
+        for (const row of itemRows) {
+          row.classList.toggle("hidden", row.dataset.cat !== activeCat);
+        }
         for (const el of items) {
           const id = el.dataset.id;
-          el.classList.toggle("hidden", el.dataset.cat !== activeCat);
           el.dataset.done = done[id] ? "true" : "false";
+          el.dataset.skipped = skipped[id] ? "true" : "false";
           el.dataset.picked = id === pickedId ? "true" : "false";
           el.setAttribute("aria-pressed", done[id] ? "true" : "false");
         }
+        for (const sbtn of skipButtons) {
+          const id = sbtn.dataset.skip;
+          const on = Boolean(skipped[id]);
+          sbtn.setAttribute("aria-pressed", on ? "true" : "false");
+          const lbl = sbtn.querySelector(".skip-label");
+          if (lbl) lbl.textContent = on ? SKIPPED_TEXT : SKIP_TEXT;
+          sbtn.setAttribute("aria-label", (on ? "스킵 해제: " : "스킵: ") + (sbtn.dataset.title || ""));
+        }
 
-        if (pickedId && !done[pickedId]) {
+        if (pickedId && !done[pickedId] && !skipped[pickedId]) {
           const p = items.find((el) => el.dataset.id === pickedId);
           if (p) {
             pickedIconUse.setAttribute("href", p.dataset.icon);
@@ -506,39 +776,62 @@
           }
         } else {
           pickedCard.classList.remove("show");
-          if (pickedId && done[pickedId]) pickedId = null;
+          if (pickedId && (done[pickedId] || skipped[pickedId])) pickedId = null;
         }
 
-        if (anchorDone && optCount >= 1) {
-          progressText.textContent = optCount === 1 ? "오늘 목표 완료!" : `완료 + 보너스 ${optCount - 1}`;
+        const skipSuffix = optSkipped ? " · 스킵 " + optSkipped : "";
+        const anchorHandled = anchorDone || anchorSkipped;
+
+        if (anchorHandled && optDone >= 1) {
+          progressText.textContent = anchorDone ? (optDone === 1 ? "오늘 목표 완료!" : "완료 + 보너스 " + (optDone - 1)) : "오늘 목표 완료!";
           progressText.classList.add("complete");
-          winBar.textContent = "고정 필수(간호학과) + 픽원 완료! 오늘 정말 충분해요.";
+          winBar.textContent = anchorDone
+            ? "고정 필수(간호학과) + 픽원 완료! 오늘 정말 충분해요."
+            : "픽원 완료! 간호학과는 오늘 스킵 — 여기서 마무리해도 충분해요.";
           winBar.classList.add("show");
         } else if (anchorDone) {
-          progressText.textContent = "필수 Done · 픽원 0/1";
+          progressText.textContent = "필수 Done · 픽원 0/1" + skipSuffix;
           progressText.classList.add("complete");
           winBar.textContent = "간호학과 5분 완료! 오늘은 여기서 멈춰도 성공이에요.";
           winBar.classList.add("show");
-        } else if (optCount >= 1) {
-          progressText.textContent = "필수 0/1 · 픽원 Done";
+        } else if (anchorSkipped) {
+          progressText.textContent = "필수 스킵 · 픽원 0/1" + skipSuffix;
+          progressText.classList.add("complete");
+          winBar.textContent = "간호학과는 오늘 스킵했어요. 픽원 1개는 골라도 좋아요 — 0개도 괜찮아요.";
+          winBar.classList.add("show");
+        } else if (optDone >= 1) {
+          progressText.textContent = "필수 0/1 · 픽원 Done" + skipSuffix;
           progressText.classList.remove("complete");
           winBar.textContent = "픽원 완료! 이제 간호학과 5분만 열면 오늘 완벽해요.";
           winBar.classList.add("show");
         } else {
-          progressText.textContent = "필수 0/1 · 픽원 0/1";
+          progressText.textContent = "필수 0/1 · 픽원 0/1" + skipSuffix;
           progressText.classList.remove("complete");
           winBar.classList.remove("show");
         }
-        resetBtn.disabled = totalDone === 0;
+
+        resetBtn.disabled = totalDone === 0 && optSkipped === 0 && !anchorSkipped;
       }
 
-      function hideToast() { toast.classList.remove("show"); if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; } }
+      function hideToast() {
+        toast.classList.remove("show");
+        if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+      }
+
+      function purgeStaleSkipKeys() {
+        for (const id of ALL_IDS) {
+          const v = safeGet(skipKeyFor(id));
+          if (v !== null && v !== currentDay) safeRemove(skipKeyFor(id));
+        }
+      }
+
       function syncDayIfNeeded() {
         if (todayKey() !== currentDay) {
           lastSnapshot = null;
           pickedId = null;
           hideToast();
           loadState();
+          purgeStaleSkipKeys();
           render();
         }
       }
@@ -554,47 +847,98 @@
 
       function toggleItem(id) {
         syncDayIfNeeded();
-        hideToast(); done[id] = !done[id];
-        if (done[id]) safeSet(keyFor(id), todayKey()); else safeRemove(keyFor(id));
+        hideToast();
+        if (skipped[id]) {
+          skipped[id] = false;
+          safeRemove(skipKeyFor(id));
+        }
+        done[id] = !done[id];
+        if (done[id]) safeSet(keyFor(id), todayKey());
+        else safeRemove(keyFor(id));
         render();
       }
+
+      function toggleSkip(id) {
+        syncDayIfNeeded();
+        hideToast();
+        if (skipped[id]) {
+          skipped[id] = false;
+          safeRemove(skipKeyFor(id));
+        } else {
+          skipped[id] = true;
+          safeSet(skipKeyFor(id), todayKey());
+          if (done[id]) {
+            done[id] = false;
+            safeRemove(keyFor(id));
+          }
+          if (pickedId === id) pickedId = null;
+        }
+        render();
+      }
+
       function pickRandom() {
         syncDayIfNeeded();
-        const pool = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id] && el.dataset.id !== pickedId);
-        const fallback = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id]);
-        const candidates = pool.length ? pool : fallback;
+        const available = items.filter((el) => el.dataset.cat === activeCat && !done[el.dataset.id] && !skipped[el.dataset.id]);
+        const pool = available.filter((el) => el.dataset.id !== pickedId);
+        const candidates = pool.length ? pool : available;
         if (!candidates.length) return;
-        pickedId = candidates[Math.floor(Math.random() * candidates.length)].dataset.id;
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        pickedId = chosen.dataset.id;
         render();
       }
+
       function resetAll() {
         syncDayIfNeeded();
-        if (!ALL_IDS.some((id) => done[id])) return;
-        lastSnapshot = {};
-        for (const id of ALL_IDS) { lastSnapshot[id] = done[id]; done[id] = false; safeRemove(keyFor(id)); }
-        pickedId = null; render(); hideToast(); toast.classList.add("show"); toastTimer = setTimeout(hideToast, 4000);
+        if (!ALL_IDS.some((id) => done[id] || skipped[id])) return;
+        lastSnapshot = { done: {}, skipped: {} };
+        for (const id of ALL_IDS) {
+          lastSnapshot.done[id] = done[id];
+          lastSnapshot.skipped[id] = skipped[id];
+          done[id] = false;
+          skipped[id] = false;
+          safeRemove(keyFor(id));
+          safeRemove(skipKeyFor(id));
+        }
+        pickedId = null;
+        render();
+        hideToast();
+        toast.classList.add("show");
+        toastTimer = setTimeout(hideToast, 4000);
       }
+
       function undoReset() {
         if (!lastSnapshot) return;
         const today = todayKey();
         currentDay = today;
         for (const id of ALL_IDS) {
-          done[id] = Boolean(lastSnapshot[id]);
-          if (done[id]) safeSet(keyFor(id), today); else safeRemove(keyFor(id));
+          done[id] = Boolean(lastSnapshot.done[id]);
+          skipped[id] = Boolean(lastSnapshot.skipped[id]);
+          if (done[id]) safeSet(keyFor(id), today);
+          else safeRemove(keyFor(id));
+          if (skipped[id]) safeSet(skipKeyFor(id), today);
+          else safeRemove(skipKeyFor(id));
         }
-        lastSnapshot = null; hideToast(); render();
+        lastSnapshot = null;
+        hideToast();
+        render();
       }
 
       anchor.addEventListener("click", () => toggleItem("nursing"));
       for (const tab of tabs) {
-        tab.addEventListener("click", () => { activeCat = tab.dataset.cat; pickedId = null; render(); });
+        tab.addEventListener("click", () => {
+          activeCat = tab.dataset.cat;
+          pickedId = null;
+          render();
+        });
       }
       for (const el of items) el.addEventListener("click", () => toggleItem(el.dataset.id));
+      for (const sbtn of skipButtons) sbtn.addEventListener("click", () => toggleSkip(sbtn.dataset.skip));
       pickRandomBtn.addEventListener("click", pickRandom);
       pickedRerollBtn.addEventListener("click", pickRandom);
       pickedDoneBtn.addEventListener("click", () => { if (pickedId) toggleItem(pickedId); });
       resetBtn.addEventListener("click", resetAll);
       undoBtn.addEventListener("click", undoReset);
+
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           syncDayIfNeeded();
@@ -610,10 +954,14 @@
         scheduleNextReset();
       });
       scheduleNextReset();
+
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {}); });
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
       }
-      loadState(); render();
+      loadState();
+      render();
     })();
   </script>
 </body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "once-home-v5";
+const CACHE_NAME = "once-home-v6";
 const ASSETS = [
   "./",
   "./index.html",
