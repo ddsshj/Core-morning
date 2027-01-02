@@ -1318,6 +1318,13 @@
       color: var(--on-red-solid);
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .sync-dot,
+      .sync-sheet {
+        animation: none;
+      }
+    }
+
     /* ---------- toast ---------- */
 
     .toast {
@@ -1340,7 +1347,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 160ms ease-out, transform 160ms ease-out;
-      z-index: 30;
+      z-index: 300;
     }
 
     .toast.show {
@@ -1366,6 +1373,442 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    /* ---------- Private GitHub Sync ---------- */
+
+    :root {
+      --sync-sheet: #FFFFFF;
+      --sync-sheet-2: #F0F2F5;
+      --sync-line: rgb(17 18 20 / .10);
+      --sync-overlay: rgb(10 12 16 / .58);
+      --sync-danger: #B91C1C;
+      --sync-danger-bg: #FEE2E2;
+      --sync-ok-bg: #E3F1E8;
+      --sync-ok-text: #14532D;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --sync-sheet: #1B1D22;
+        --sync-sheet-2: #252830;
+        --sync-line: rgb(255 255 255 / .14);
+        --sync-overlay: rgb(0 0 0 / .68);
+        --sync-danger: #FCA5A5;
+        --sync-danger-bg: #3A1616;
+        --sync-ok-bg: #14301F;
+        --sync-ok-text: #86EFAC;
+      }
+    }
+
+    .sync-x,
+    .sync-solid,
+    .sync-ghost,
+    .sync-forget {
+      -webkit-appearance: none;
+      appearance: none;
+      border: 0;
+      margin: 0;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin: 0 0 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px 0 13px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--sync-line);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .sync-pill:active {
+      transform: scale(.96);
+      background: var(--fill);
+    }
+
+    .sync-pill:disabled {
+      cursor: default;
+      opacity: .86;
+    }
+
+    .sync-gear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--quiet);
+      border: 1px solid var(--sync-line);
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .sync-gear:active {
+      transform: scale(.95);
+      background: var(--fill);
+    }
+
+    .sync-gear .glyph {
+      width: 19px;
+      height: 19px;
+    }
+
+    .sync-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: #9AA1AB;
+      box-shadow: 0 0 0 3px rgb(154 161 171 / .20);
+      transition: background-color 140ms ease-out, box-shadow 140ms ease-out;
+    }
+
+    [data-state="ok"] .sync-dot {
+      background: #16A34A;
+      box-shadow: 0 0 0 3px rgb(22 163 74 / .20);
+    }
+
+    [data-state="syncing"] .sync-dot {
+      background: #D97706;
+      box-shadow: 0 0 0 3px rgb(217 119 6 / .22);
+      animation: sync-breathe 900ms ease-in-out infinite;
+    }
+
+    [data-state="error"] .sync-dot {
+      background: #DC2626;
+      box-shadow: 0 0 0 3px rgb(220 38 38 / .22);
+    }
+
+    @keyframes sync-breathe {
+      50% { opacity: .4; }
+    }
+
+    .sync-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      background: var(--sync-overlay);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+    }
+
+    .sync-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: calc(100vh - 20px);
+      max-height: calc(100dvh - 20px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--sync-sheet);
+      color: var(--text);
+      border-radius: 28px 28px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: var(--sheet-shadow);
+      animation: sync-sheet-up 260ms cubic-bezier(.2, .8, .25, 1);
+      min-width: 0;
+    }
+
+    @keyframes sync-sheet-up {
+      from { transform: translateY(26px); opacity: .5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sync-sheet h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .sync-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sync-x {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--fill);
+      color: var(--text);
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sync-x:active {
+      transform: scale(.94);
+    }
+
+    .sync-lede {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--quiet);
+    }
+
+    .sync-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 14px 0 0;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--sync-sheet-2);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .sync-field {
+      display: block;
+      margin-top: 12px;
+    }
+
+    .sync-field > span {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: .01em;
+      color: var(--quiet);
+    }
+
+    .sync-grid {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .sync-grid .sync-input {
+      padding: 10px 11px;
+      font-size: 13.5px;
+    }
+
+    .sync-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1px solid var(--sync-line);
+      border-radius: 13px;
+      background: var(--sync-sheet-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .sync-input::placeholder {
+      color: var(--quiet);
+      opacity: .8;
+    }
+
+    .sync-input:focus {
+      outline: 2px solid var(--key);
+      outline-offset: 1px;
+    }
+
+    .sync-note {
+      margin: 8px 0 0;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--quiet);
+    }
+
+    .sync-guide {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--sync-sheet-2);
+    }
+
+    .sync-guide h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .sync-guide ol {
+      margin: 7px 0 0;
+      padding-left: 19px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .sync-guide li {
+      margin-top: 4px;
+    }
+
+    .sync-guide a {
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      overflow-wrap: anywhere;
+    }
+
+    .sync-guide strong {
+      font-weight: 800;
+    }
+
+    .sync-guide-note {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .sync-msg {
+      margin: 12px 0 0;
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: var(--sync-sheet-2);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .sync-msg.error {
+      background: var(--sync-danger-bg);
+      color: var(--sync-danger);
+      font-weight: 700;
+    }
+
+    .sync-msg.ok {
+      background: var(--sync-ok-bg);
+      color: var(--sync-ok-text);
+    }
+
+    .sync-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .sync-solid,
+    .sync-ghost {
+      width: 100%;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 120ms ease-out, background-color 120ms ease-out;
+    }
+
+    .sync-solid {
+      background: var(--key);
+      color: var(--on-key);
+    }
+
+    .sync-ghost {
+      background: var(--fill);
+      color: var(--text);
+    }
+
+    .sync-solid.danger {
+      background: var(--red-solid);
+      color: var(--on-red-solid);
+    }
+
+    .sync-solid:active,
+    .sync-ghost:active {
+      transform: scale(.96);
+    }
+
+    .sync-solid:disabled,
+    .sync-ghost:disabled {
+      opacity: .6;
+      cursor: default;
+    }
+
+    .sync-confirm {
+      margin-top: 10px;
+      padding: 12px 14px 14px;
+      border: 1px solid var(--sync-line);
+      border-radius: 16px;
+      background: var(--sync-sheet);
+    }
+
+    .sync-confirm p {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .sync-confirm-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .sync-confirm-row .sync-ghost,
+    .sync-confirm-row .sync-solid {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 0 10px;
+      font-size: 14.5px;
+    }
+
+    .sync-forget {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      margin-top: 6px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sync-danger);
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .sync-forget:active {
+      opacity: .65;
     }
 
     /* ---------- wide layout ---------- */
@@ -1410,6 +1853,17 @@
         grid-column: 2;
         grid-row: 4;
       }
+
+      .sync-overlay {
+        align-items: center;
+        padding: 24px;
+      }
+
+      .sync-sheet {
+        border-radius: 28px;
+        padding-bottom: 20px;
+        animation: none;
+      }
     }
   </style>
 </head>
@@ -1421,11 +1875,21 @@
       <symbol id="glyph-play" viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20 7 4"></polygon></symbol>
       <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></symbol>
       <symbol id="glyph-x" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></symbol>
+      <symbol id="glyph-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></symbol>
     </defs>
   </svg>
 
   <main class="shell">
     <div class="sticky-top" id="stickyTop">
+      <div class="sync-bar" id="syncBar">
+        <button type="button" class="sync-pill" id="syncBtn" data-state="idle" aria-label="Set up private GitHub sync">
+          <span class="sync-dot" aria-hidden="true"></span>
+          <span class="sync-label">Sync</span>
+        </button>
+        <button type="button" class="sync-gear" id="syncGear" aria-label="Sync settings" title="Sync settings">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-gear"></use></svg>
+        </button>
+      </div>
       <nav class="roadmap" aria-label="러닝 복귀 6 Phase 로드맵">
         <div class="chip" data-step="1" data-state="current" id="chip1">
           <span class="chip-tag" id="chip1Tag">지금 여기</span>
@@ -1695,6 +2159,72 @@
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span class="toast-msg" id="toastMsg"></span>
     <button type="button" class="toast-undo" id="toastUndo" hidden>되돌리기</button>
+  </div>
+
+  <!-- Private GitHub sync (settings, pull & restore) -->
+  <div class="sync-overlay" id="syncModal" hidden>
+    <div class="sync-sheet" id="syncSheet" role="dialog" aria-modal="true" aria-labelledby="syncTitle" tabindex="-1">
+      <div class="sync-head">
+        <div>
+          <h2 id="syncTitle">Private GitHub Sync</h2>
+          <p class="sync-lede">A one-tap backup of your Running Recovery progress to your own private repo. Only you and Jelly can read it.</p>
+        </div>
+        <button type="button" class="sync-x" id="syncClose" aria-label="Close sync settings">×</button>
+      </div>
+
+      <p class="sync-status" id="syncStatusLine" data-state="idle">
+        <span class="sync-dot" aria-hidden="true"></span>
+        <span id="syncStatusText">Not connected yet</span>
+      </p>
+
+      <label class="sync-field" for="syncRepo">
+        <span>Repo (private)</span>
+        <input class="sync-input" id="syncRepo" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="owner/repo" value="ddsshj/Coin-counter-sync">
+      </label>
+      <div class="sync-grid">
+        <label class="sync-field" for="syncBranch">
+          <span>Branch</span>
+          <input class="sync-input" id="syncBranch" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="main">
+        </label>
+        <label class="sync-field" for="syncPath">
+          <span>File</span>
+          <input class="sync-input" id="syncPath" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="running-comeback-state.json">
+        </label>
+      </div>
+      <label class="sync-field" for="syncToken">
+        <span>Fine-grained GitHub token</span>
+        <input class="sync-input" id="syncToken" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <p class="sync-note" id="syncTokenNote">Stored only on this iPhone — never sent anywhere except GitHub.</p>
+
+      <div class="sync-guide">
+        <h3>One-time setup · 3 steps</h3>
+        <ol>
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> → Token name: <strong>Coin Counter</strong> · Expiration: <strong>90 days</strong> (or Custom).</li>
+          <li>Repository access: <strong>Only select repositories</strong> → <strong>Coin-counter-sync</strong>.</li>
+          <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong> → Generate, then paste the token above.</li>
+        </ol>
+        <p class="sync-guide-note">Already made the <strong>Coin Counter</strong> token for Coin-counter-sync? Paste the exact same token here — one token syncs both apps.</p>
+      </div>
+
+      <p class="sync-msg" id="syncMsg" role="status" aria-live="polite" hidden></p>
+
+      <div class="sync-actions">
+        <button type="button" class="sync-solid" id="syncSaveBtn">Save &amp; Sync Now</button>
+        <button type="button" class="sync-ghost" id="syncNowBtn" hidden>Sync Now</button>
+        <button type="button" class="sync-ghost" id="syncPullBtn">Pull from Cloud</button>
+      </div>
+
+      <div class="sync-confirm" id="syncPullConfirm" hidden>
+        <p id="syncPullConfirmText">Replace the Running Recovery data on this iPhone with the copy in GitHub? Phase, Day, logs, weekly numbers and record on this device will be replaced. Your token stays untouched.</p>
+        <div class="sync-confirm-row">
+          <button type="button" class="sync-ghost" id="syncPullCancel">Cancel</button>
+          <button type="button" class="sync-solid danger" id="syncPullYes">Yes, pull</button>
+        </div>
+      </div>
+
+      <button type="button" class="sync-forget" id="syncForgetBtn" hidden>Forget token</button>
+    </div>
   </div>
 
   <script>
@@ -2760,6 +3290,488 @@
         else if (mode === "all") resetAllData();
       }
 
+      /* ---------- Private GitHub Sync (private repo backup of rc_* keys only) ---------- */
+
+      var SYNC_DEFAULT_REPO = "ddsshj/Coin-counter-sync";
+      var SYNC_DEFAULT_BRANCH = "main";
+      var SYNC_DEFAULT_PATH = "running-comeback-state.json";
+      var SYNC_K_TOKEN = "sync_gh_token";
+      var SYNC_K_REPO = "sync_repo";
+      var SYNC_K_BRANCH = "sync_branch";
+      var SYNC_K_PATH = "sync_path";
+      var SYNC_K_LAST = "sync_last_synced";
+      var SYNC_K_RESULT = "sync_last_result";
+      var SYNC_K_ERROR = "sync_last_error";
+      var SYNC_API = "https://api.github.com";
+
+      var syncModal = $("syncModal");
+      var syncSheet = $("syncSheet");
+      var syncClose = $("syncClose");
+      var syncBtn = $("syncBtn");
+      var syncGear = $("syncGear");
+      var syncStatusLine = $("syncStatusLine");
+      var syncStatusText = $("syncStatusText");
+      var syncRepoInput = $("syncRepo");
+      var syncBranchInput = $("syncBranch");
+      var syncPathInput = $("syncPath");
+      var syncTokenInput = $("syncToken");
+      var syncTokenNote = $("syncTokenNote");
+      var syncMsg = $("syncMsg");
+      var syncSaveBtn = $("syncSaveBtn");
+      var syncNowBtn = $("syncNowBtn");
+      var syncPullBtn = $("syncPullBtn");
+      var syncPullConfirm = $("syncPullConfirm");
+      var syncPullCancel = $("syncPullCancel");
+      var syncPullYes = $("syncPullYes");
+      var syncForgetBtn = $("syncForgetBtn");
+
+      var syncBusy = false;
+      var syncState = "idle"; // "idle" (no token) | "ok" | "error"
+      var syncForgetArmed = false;
+      var syncForgetTimer = null;
+
+      function syncHasToken() {
+        return !!(get(SYNC_K_TOKEN) || "").trim();
+      }
+
+      function syncConfig() {
+        return {
+          token: (get(SYNC_K_TOKEN) || "").trim(),
+          repo: (get(SYNC_K_REPO) || SYNC_DEFAULT_REPO).trim() || SYNC_DEFAULT_REPO,
+          branch: (get(SYNC_K_BRANCH) || SYNC_DEFAULT_BRANCH).trim() || SYNC_DEFAULT_BRANCH,
+          path: (get(SYNC_K_PATH) || SYNC_DEFAULT_PATH).trim().replace(/^\/+/, "") || SYNC_DEFAULT_PATH
+        };
+      }
+
+      function syncParseRepo(full) {
+        var m = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(String(full || "").trim());
+        return m ? { owner: m[1], repo: m[2] } : null;
+      }
+
+      /* Every rc_* key this app may have saved (fallbacks cover unavailable key enumeration). */
+      function syncKnownRcKeys() {
+        var keys = {};
+        try {
+          var n = localStorage.length;
+          for (var i = 0; i < n; i++) {
+            var k = localStorage.key(i);
+            if (typeof k === "string" && k.indexOf("rc_") === 0) keys[k] = true;
+          }
+        } catch (e) { /* enumeration unavailable: use the keys below */ }
+        var fixed = ["rc_step", "rc_day", "rc_total_done", "rc_last_done", "rc_done_date", "rc_log_seq", "rc_undo",
+          "rc_today_date", "rc_half", "rc_half_count", "rc_b1", "rc_b2", "rc_b3", "rc_b4", "rc_planc_1", "rc_planc_2",
+          "rc_longest_val", "rc_longest_unit"];
+        fixed.forEach(function (k) { if (get(k) !== null) keys[k] = true; });
+        var seq = clampInt(get("rc_log_seq"), 0, 100000);
+        for (var j = 0; j < seq; j++) if (get(logKey(j)) !== null) keys[logKey(j)] = true;
+        var wsMs = keyToUTC(weekStartKey(todayKey()));
+        for (var w = 0; w < 60; w++) {
+          var wk = "rc_weight_" + isoWeekId(keyFromUTC(wsMs - w * 7 * DAY_MS));
+          if (get(wk) !== null) keys[wk] = true;
+        }
+        return Object.keys(keys);
+      }
+
+      function syncVisualState() {
+        if (syncBusy) return "syncing";
+        if (!syncHasToken()) return "idle";
+        return syncState === "error" ? "error" : "ok";
+      }
+
+      function syncFormatWhen(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        try {
+          return d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+        } catch (e) {
+          return d.toISOString();
+        }
+      }
+
+      function syncApplyVisual() {
+        var v = syncVisualState();
+        if (syncBtn) {
+          syncBtn.setAttribute("data-state", v);
+          syncBtn.disabled = v === "syncing";
+        }
+        if (syncStatusLine) syncStatusLine.setAttribute("data-state", v);
+      }
+
+      function syncRefreshStatus() {
+        syncApplyVisual();
+        var configured = syncHasToken();
+        if (syncNowBtn) syncNowBtn.hidden = !configured || syncBusy;
+        if (syncForgetBtn) syncForgetBtn.hidden = !configured || syncBusy;
+        if (syncSaveBtn) syncSaveBtn.disabled = syncBusy;
+        if (syncPullBtn) syncPullBtn.disabled = syncBusy;
+        if (!syncStatusText) return;
+        var when = syncFormatWhen(get(SYNC_K_LAST));
+        if (syncBusy) syncStatusText.textContent = "Syncing with GitHub…";
+        else if (!configured) syncStatusText.textContent = "Not connected yet";
+        else if (syncState === "error") syncStatusText.textContent = "Last sync failed" + (when ? " · last success " + when : "");
+        else syncStatusText.textContent = when ? "Connected · Last synced " + when : "Connected · not synced yet";
+      }
+
+      function syncShowMsg(text, kind) {
+        if (!syncMsg) return;
+        if (!text) {
+          syncMsg.hidden = true;
+          syncMsg.textContent = "";
+          syncMsg.className = "sync-msg";
+          return;
+        }
+        syncMsg.hidden = false;
+        syncMsg.textContent = text;
+        syncMsg.className = "sync-msg " + (kind === "error" ? "error" : "ok");
+      }
+
+      function syncDisarmForget() {
+        syncForgetArmed = false;
+        if (syncForgetTimer) { clearTimeout(syncForgetTimer); syncForgetTimer = null; }
+        if (syncForgetBtn) syncForgetBtn.textContent = "Forget token";
+      }
+
+      function syncFillForm() {
+        var cfg = syncConfig();
+        var has = !!cfg.token;
+        if (syncRepoInput) syncRepoInput.value = cfg.repo;
+        if (syncBranchInput) syncBranchInput.value = cfg.branch;
+        if (syncPathInput) syncPathInput.value = cfg.path;
+        if (syncTokenInput) {
+          syncTokenInput.value = "";
+          syncTokenInput.placeholder = has ? "Saved — leave blank to keep" : "github_pat_…";
+        }
+        if (syncTokenNote) {
+          syncTokenNote.textContent = has
+            ? "A token is saved on this iPhone only. Paste a new one to replace it, or use Forget token below."
+            : "Stored only on this iPhone — never sent anywhere except GitHub.";
+        }
+        if (syncPullConfirm) syncPullConfirm.hidden = true;
+        syncDisarmForget();
+      }
+
+      function syncOpenModal() {
+        syncFillForm();
+        var last = get(SYNC_K_ERROR);
+        if (syncHasToken() && syncState === "error" && last) syncShowMsg(last, "error");
+        else syncShowMsg("", "");
+        syncRefreshStatus();
+        syncModal.hidden = false;
+        try { syncSheet.focus(); } catch (e) { /* ignore */ }
+        try { syncSheet.scrollTop = 0; } catch (e2) { /* ignore */ }
+      }
+
+      function syncCloseModal() {
+        syncModal.hidden = true;
+        if (syncPullConfirm) syncPullConfirm.hidden = true;
+        syncDisarmForget();
+      }
+
+      function syncError(kind, message) {
+        var err = new Error(message);
+        err.syncKind = kind;
+        return err;
+      }
+
+      function syncNetworkError() {
+        return syncError("offline", "Couldn’t reach GitHub. Check that you’re online, then try Sync again.");
+      }
+
+      function syncHttpError(status, body) {
+        var apiMsg = body && typeof body.message === "string" ? body.message : "";
+        if (status === 401) return syncError("auth", "GitHub rejected the token (401). It may be expired or mistyped — copy it again from GitHub and paste it here.");
+        if (status === 403) {
+          if (/rate limit/i.test(apiMsg)) return syncError("rate", "GitHub’s rate limit was hit (403). Wait a few minutes and tap Sync again.");
+          return syncError("perm", "GitHub refused the request (403). Check the token has Contents: Read and write and access to Coin-counter-sync.");
+        }
+        if (status === 404) return syncError("missing", "Repo or file not found (404). Check the repo name (ddsshj/Coin-counter-sync) and that the token can access it.");
+        if (status === 409 || status === 422) return syncError("conflict", "GitHub had a newer save (SHA conflict). Tap Sync again.");
+        return syncError("http", "GitHub returned an error (" + status + "). Try Sync again in a moment.");
+      }
+
+      function syncShortError(err) {
+        var kind = err && err.syncKind;
+        if (kind === "offline") return "offline";
+        if (kind === "auth") return "check token";
+        if (kind === "perm" || kind === "missing") return "check repo & permission";
+        if (kind === "rate") return "rate limited — try later";
+        if (kind === "conflict") return "try again";
+        return "tap Sync for details";
+      }
+
+      function syncUtf8ToBase64(text) {
+        var bytes = new TextEncoder().encode(text);
+        var bin = "";
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function syncBase64ToUtf8(b64) {
+        var bin = atob(String(b64 || "").replace(/\s+/g, ""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder("utf-8").decode(bytes);
+      }
+
+      function syncApiUrl(cfg, stamp) {
+        var segs = cfg.path.split("/").filter(function (seg) { return seg.length > 0; }).map(encodeURIComponent).join("/");
+        return SYNC_API + "/repos/" + encodeURIComponent(cfg.owner) + "/" + encodeURIComponent(cfg.repo) +
+          "/contents/" + segs + "?ref=" + encodeURIComponent(cfg.branch) + (stamp ? "&_=" + Date.now() : "");
+      }
+
+      function syncHeaders(token) {
+        return {
+          "Authorization": "Bearer " + token,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        };
+      }
+
+      function syncGetRemote(cfg) {
+        return fetch(syncApiUrl(cfg, true), {
+          method: "GET",
+          headers: syncHeaders(cfg.token),
+          cache: "no-store"
+        }).then(function (res) {
+          if (res.status === 404) return { status: 404, sha: null, json: null };
+          return res.text().then(function (txt) {
+            var body = null;
+            try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = null; }
+            if (res.status === 200) {
+              return { status: 200, sha: body && body.sha ? body.sha : null, json: body };
+            }
+            throw syncHttpError(res.status, body);
+          });
+        }, function () { throw syncNetworkError(); });
+      }
+
+      function syncPutRemote(cfg, sha, jsonText, commitTag) {
+        var body = {
+          message: "Running Recovery sync · " + commitTag,
+          content: syncUtf8ToBase64(jsonText),
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+        var headers = syncHeaders(cfg.token);
+        headers["Content-Type"] = "application/json";
+        return fetch(syncApiUrl(cfg, false), {
+          method: "PUT",
+          headers: headers,
+          body: JSON.stringify(body),
+          cache: "no-store"
+        }).then(function (res) {
+          return res.text().then(function (txt) {
+            var j = null;
+            try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
+            if (res.status === 200 || res.status === 201) return j || {};
+            throw syncHttpError(res.status, j);
+          });
+        }, function () { throw syncNetworkError(); });
+      }
+
+      /* Only rc_* data keys are ever exported — never sync_* settings and never the token. */
+      function syncCollectData() {
+        var data = {};
+        syncKnownRcKeys().forEach(function (k) {
+          if (k.indexOf("rc_") !== 0) return;
+          var v = get(k);
+          if (typeof v === "string") data[k] = v;
+        });
+        return data;
+      }
+
+      function syncBuildPayload() {
+        var tz = "";
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = ""; }
+        return {
+          schema_version: 1,
+          app: "running-comeback",
+          updated_at: new Date().toISOString(),
+          today_key: todayKey(),
+          tz: tz,
+          data: syncCollectData()
+        };
+      }
+
+      function syncPush(cfg) {
+        var payload = syncBuildPayload();
+        var jsonText = JSON.stringify(payload, null, 2);
+        var tag = payload.today_key + " " + payload.updated_at;
+        function attempt(sha, retried) {
+          return syncPutRemote(cfg, sha, jsonText, tag).catch(function (err) {
+            if (err && err.syncKind === "conflict" && !retried) {
+              return syncGetRemote(cfg).then(function (remote) {
+                return attempt(remote.sha || null, true);
+              });
+            }
+            throw err;
+          });
+        }
+        return syncGetRemote(cfg).then(function (remote) {
+          return attempt(remote.sha || null, false);
+        });
+      }
+
+      function syncFetchBackup(cfg) {
+        return syncGetRemote(cfg).then(function (remote) {
+          if (remote.status === 404) throw syncError("empty", "No backup in GitHub yet — tap Sync first.");
+          var file = remote.json;
+          if (!file || typeof file.content !== "string" || (file.encoding && file.encoding !== "base64")) {
+            throw syncError("format", "The file in GitHub isn’t a Running Recovery backup.");
+          }
+          var text;
+          try { text = syncBase64ToUtf8(file.content); } catch (e) { throw syncError("format", "Couldn’t decode the backup from GitHub."); }
+          var parsed;
+          try { parsed = JSON.parse(text); } catch (e2) { throw syncError("format", "The backup in GitHub isn’t valid JSON."); }
+          if (!parsed || typeof parsed !== "object" || parsed.schema_version !== 1 ||
+              !parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data)) {
+            throw syncError("format", "The file in GitHub isn’t a Running Recovery backup (schema_version 1).");
+          }
+          return parsed;
+        });
+      }
+
+      function syncApplyBackup(parsed) {
+        var incoming = {};
+        var count = 0;
+        Object.keys(parsed.data).forEach(function (k) {
+          if (k.indexOf("rc_") !== 0) return; // never write sync_* or anything else
+          var v = parsed.data[k];
+          if (typeof v === "string") { incoming[k] = v; count += 1; }
+        });
+        if (!count) throw syncError("format", "The backup in GitHub has no running data to restore.");
+
+        closeConfirm();
+        hideToast();
+        syncKnownRcKeys().forEach(function (k) { if (k.indexOf("rc_") === 0) remove(k); });
+        Object.keys(incoming).forEach(function (k) { put(k, incoming[k]); });
+        today = todayKey();
+        loadState();
+        render(false);
+        return count;
+      }
+
+      function syncToastText() {
+        return "Synced · Day " + state.day + " / " + stepInfo().total + " · Total " + state.total + " / " + GRAND_TOTAL;
+      }
+
+      function syncRun(kind) {
+        if (syncBusy) return;
+        var raw = syncConfig();
+        if (!raw.token) { syncShowMsg("Paste your fine-grained GitHub token first (step 3 below), then tap Save & Sync Now.", "error"); return; }
+        var parts = syncParseRepo(raw.repo);
+        if (!parts) { syncShowMsg("Repo should look like owner/repo — e.g. ddsshj/Coin-counter-sync.", "error"); return; }
+        var cfg = { token: raw.token, owner: parts.owner, repo: parts.repo, branch: raw.branch, path: raw.path };
+
+        syncBusy = true;
+        syncRefreshStatus();
+        syncShowMsg(kind === "pull" ? "Pulling from GitHub…" : "Syncing with GitHub…", "ok");
+        syncDay();
+
+        var work;
+        if (kind === "pull") {
+          work = syncFetchBackup(cfg).then(function (parsed) { return syncApplyBackup(parsed); });
+        } else {
+          work = syncPush(cfg).then(function () { return -1; });
+        }
+
+        work.then(function (result) {
+          syncBusy = false;
+          syncState = "ok";
+          put(SYNC_K_LAST, new Date().toISOString());
+          put(SYNC_K_RESULT, "ok");
+          remove(SYNC_K_ERROR);
+          if (kind === "pull") {
+            var plural = result === 1 ? "item" : "items";
+            syncRefreshStatus();
+            syncShowMsg("Pulled " + result + " " + plural + " from GitHub.", "ok");
+            showToast("Pulled " + result + " " + plural + " from GitHub", false);
+          } else {
+            syncRefreshStatus();
+            syncShowMsg("Synced to GitHub · " + syncFormatWhen(get(SYNC_K_LAST)), "ok");
+            showToast(syncToastText(), false);
+          }
+        }, function (err) {
+          syncBusy = false;
+          syncState = "error";
+          var msg = (err && err.message) ? err.message : "Sync failed. Try again.";
+          put(SYNC_K_RESULT, "error");
+          put(SYNC_K_ERROR, msg);
+          syncRefreshStatus();
+          syncShowMsg(msg, "error");
+          if (kind === "push") showToast("Sync failed · " + syncShortError(err), false);
+        });
+      }
+
+      function syncSaveForm() {
+        var repo = ((syncRepoInput && syncRepoInput.value) || "").trim();
+        var branch = ((syncBranchInput && syncBranchInput.value) || "").trim() || SYNC_DEFAULT_BRANCH;
+        var path = ((syncPathInput && syncPathInput.value) || "").trim().replace(/^\/+/, "") || SYNC_DEFAULT_PATH;
+        var typed = ((syncTokenInput && syncTokenInput.value) || "").trim();
+        if (!syncParseRepo(repo)) return "Repo should look like owner/repo — e.g. ddsshj/Coin-counter-sync.";
+        if (!/^[A-Za-z0-9._\/-]+$/.test(branch)) return "Branch name looks off — use main.";
+        if (path.indexOf("..") !== -1) return "File name looks off — use running-comeback-state.json.";
+        var existing = (get(SYNC_K_TOKEN) || "").trim();
+        var token = typed || existing;
+        if (!token) return "Paste your fine-grained GitHub token (step 3 below).";
+        if (!/^[A-Za-z0-9_.-]+$/.test(token)) return "That token doesn’t look right — copy it again from GitHub.";
+        put(SYNC_K_REPO, repo);
+        put(SYNC_K_BRANCH, branch);
+        put(SYNC_K_PATH, path);
+        if (typed) put(SYNC_K_TOKEN, token);
+        return "";
+      }
+
+      syncBtn.addEventListener("click", function () {
+        if (syncBusy) return;
+        if (!syncHasToken() || syncState === "error") { syncOpenModal(); return; }
+        syncRun("push");
+      });
+      syncGear.addEventListener("click", syncOpenModal);
+      syncClose.addEventListener("click", syncCloseModal);
+      syncModal.addEventListener("click", function (e) {
+        if (e.target === syncModal) syncCloseModal();
+      });
+      syncSaveBtn.addEventListener("click", function () {
+        var problem = syncSaveForm();
+        if (problem) { syncShowMsg(problem, "error"); return; }
+        syncFillForm();
+        syncRun("push");
+      });
+      syncNowBtn.addEventListener("click", function () { syncRun("push"); });
+      syncPullBtn.addEventListener("click", function () {
+        if (!syncHasToken()) { syncShowMsg("Paste your token and tap Save & Sync Now first.", "error"); return; }
+        if (syncPullConfirm) syncPullConfirm.hidden = false;
+      });
+      syncPullCancel.addEventListener("click", function () { if (syncPullConfirm) syncPullConfirm.hidden = true; });
+      syncPullYes.addEventListener("click", function () {
+        if (syncPullConfirm) syncPullConfirm.hidden = true;
+        syncRun("pull");
+      });
+      syncForgetBtn.addEventListener("click", function () {
+        if (!syncForgetArmed) {
+          syncForgetArmed = true;
+          syncForgetBtn.textContent = "Tap again to forget token";
+          if (syncForgetTimer) clearTimeout(syncForgetTimer);
+          syncForgetTimer = setTimeout(syncDisarmForget, 4000);
+          return;
+        }
+        syncDisarmForget();
+        remove(SYNC_K_TOKEN);
+        remove(SYNC_K_LAST);
+        remove(SYNC_K_RESULT);
+        remove(SYNC_K_ERROR);
+        syncState = "idle";
+        syncFillForm();
+        syncShowMsg("Token removed from this iPhone.", "ok");
+        syncRefreshStatus();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape" && e.key !== "Esc") return;
+        if (!syncModal.hidden) syncCloseModal();
+      });
+
       /* ---------- events ---------- */
 
       checkBtns[0].addEventListener("click", function () { toggleCheck(1); });
@@ -2873,6 +3885,10 @@
       loadState();
       render(false);
       scheduleRollover();
+
+      /* Sync pill starts from what this iPhone already remembers (reads only). */
+      syncState = !syncHasToken() ? "idle" : (get(SYNC_K_RESULT) === "error" ? "error" : "ok");
+      syncApplyVisual();
     })();
   </script>
 </body>
