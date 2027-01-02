@@ -14,13 +14,15 @@ Live: https://ddsshj.github.io/Core-morning/token-coins/
 - **Daily Meeting** (collapsible, optional): three 2-minute prompts saved per day (`coin_meeting_YYYY-MM-DD`) with an optional one-a-day “Collect recognition coin”.
 - **Reset all** opens an in-page confirmation: resetting counts keeps past days and earned medallions; a second explicit step can erase everything. Either way there is a 5-second Undo.
 - **Sound on/off** toggle in the footer; **House rules** footnote (coins never taken away, missed days never erase progress, no monetary value, no loot boxes, rest and meals are free, returning is an achievement, honesty > count).
+- **Private GitHub Sync** (PWA only): the header `Sync` pill (dot: gray = not set up · green = synced · amber = syncing · red = error) pushes every `coin_*` key in one tap to the **private** repo `ddsshj/Coin-counter-sync` → `coin-counter-state.json`, so personal counts and Daily Meeting notes never go to this public repo. The gear button opens the Sync sheet: fine-grained token (stored only in this iPhone's `localStorage`), 3-step setup guide, `Save & Sync Now`, `Sync Now`, `Pull from Cloud` (in-page two-step confirm), `Forget token`. Payload: `{ schema_version: 1, app, updated_at, today_key, tz, data: { coin_* } }` — never `sync_*` keys or the token; UTF-8 safe Base64; 404 → create, 200 → update with `sha`, 409 → re-fetch `sha` and retry once.
 
 ## Storage keys
 - Counts: `coin_start`, `coin_switch`, `coin_stop`, `coin_resume`, `coin_late`, `coin_recommit`, `coin_flex`, `coin_time`, `coin_consistency`, `coin_daily` (plain integer strings).
 - Per-day: `coin_day_YYYY-MM-DD` (all coins that logical day), plus `coin_day_index` (list of days seen).
 - Milestones: `coin_earned_milestones` (JSON `{ "<id>": { "date": "YYYY-MM-DD" } }`), reflections `coin_note_<milestoneId>`.
 - Daily Meeting: `coin_meeting_YYYY-MM-DD` (JSON `{ r1, r2, r3, claimed }`).
-- Preference: `coin_sound` (`"1"`/`"0"`, default on).
+- Preference: `coin_sound` (`"1"`/`"0"`, default on; never included in sync payloads).
+- Sync settings (device only, never exported, never touched by Reset): `sync_gh_token`, `sync_repo`, `sync_branch`, `sync_path`, `sync_last_synced`, `sync_last_result`, `sync_last_error`.
 - Nothing is written on page load; saved values are only added on taps.
 
 ## Add to Home Screen (iPhone)
@@ -28,5 +30,5 @@ Live: https://ddsshj.github.io/Core-morning/token-coins/
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v6`, next `token-coins-v7`) and the `?v=` query on icons.
-This service worker only clears and looks up its own `token-coins-` cache.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v7`, next `token-coins-v8`) and the `?v=` query on icons.
+This service worker only clears and looks up its own `token-coins-` cache. Cross-origin requests (including `api.github.com`) are never intercepted or cached; navigations are network-first so a new `index.html` lands on the next reload, offline falls back to the cached shell.
