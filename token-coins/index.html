@@ -131,7 +131,7 @@
       min-width: 0;
     }
 
-    /* ---- Hero: the total ---- */
+    /* ---- Hero: today + total ---- */
 
     .hero {
       border-radius: 20px;
@@ -148,17 +148,43 @@
       overflow: hidden;
     }
 
-    .total {
+    .hero-stats {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+      align-items: stretch;
+      column-gap: 14px;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: .02em;
+      color: rgb(255 255 255 / .82);
+    }
+
+    .stat-today .stat-label {
+      color: #FCD34D;
+    }
+
+    .stat-value {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 5px;
       line-height: 1;
       color: #FFFFFF;
     }
 
-    .total-num {
+    .stat-num {
       display: inline-block;
-      font-size: clamp(56px, 17vw, 76px);
+      font-size: clamp(40px, 12.5vw, 58px);
       font-weight: 800;
       line-height: .92;
       letter-spacing: -0.035em;
@@ -166,15 +192,27 @@
       transform-origin: left bottom;
     }
 
-    .total-unit {
-      font-size: 20px;
+    .stat-today .stat-num {
+      color: #FCD34D;
+    }
+
+    .stat-unit {
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.01em;
       color: rgb(255 255 255 / .82);
     }
 
+    .stat-divider {
+      width: 1px;
+      align-self: stretch;
+      margin: 2px 0;
+      border-radius: 1px;
+      background: rgb(255 255 255 / .22);
+    }
+
     .hero-sub {
-      margin: 8px 0 0;
+      margin: 14px 0 0;
       font-size: 13.5px;
       font-weight: 600;
       line-height: 1.35;
@@ -444,16 +482,20 @@
         min-height: 0;
       }
 
-      .total-num {
-        font-size: clamp(76px, 10vw, 96px);
+      .stat-label {
+        font-size: 14px;
       }
 
-      .total-unit {
-        font-size: 24px;
+      .stat-num {
+        font-size: clamp(46px, 5.4vw, 62px);
+      }
+
+      .stat-unit {
+        font-size: 17px;
       }
 
       .hero-sub {
-        margin-top: 12px;
+        margin-top: 16px;
         font-size: 15px;
       }
 
@@ -510,9 +552,21 @@
 
   <main class="shell">
     <div class="layout">
-      <section class="hero" aria-label="Total coins earned">
-        <div class="total" id="totalWrap" aria-live="polite" aria-atomic="true">
-          <span class="total-num" id="total">0</span><span class="total-unit" id="totalUnit">coins</span>
+      <section class="hero" aria-label="Today and total coins earned">
+        <div class="hero-stats" aria-live="polite">
+          <div class="stat stat-today">
+            <span class="stat-label">Today</span>
+            <div class="stat-value">
+              <span class="stat-num" id="today">0</span><span class="stat-unit" id="todayUnit">coins</span>
+            </div>
+          </div>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <div class="stat stat-total">
+            <span class="stat-label">Total</span>
+            <div class="stat-value">
+              <span class="stat-num" id="total">0</span><span class="stat-unit" id="totalUnit">coins</span>
+            </div>
+          </div>
         </div>
         <p class="hero-sub">Jan 2–8 · No deductions · No broken streaks</p>
       </section>
@@ -598,6 +652,34 @@
       var UNDO_MS = 5000;
       var RESET_ARM_MS = 5000;
       var UNDONE_MS = 1500;
+      var RESET_HOUR = 5; // Logical day rolls over at 05:00 local time (same as the routine apps)
+
+      /* ---- logical day (clock shifted back RESET_HOUR hours) ---- */
+
+      function dayKeyAt(date) {
+        var d = new Date(date.getTime());
+        d.setHours(d.getHours() - RESET_HOUR);
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function todayKey() {
+        return dayKeyAt(new Date());
+      }
+
+      function dayStorageKey(day) {
+        return 'coin_day_' + day;
+      }
+
+      function msUntilNextReset() {
+        var now = new Date();
+        var next = new Date(now.getTime());
+        next.setHours(RESET_HOUR, 0, 0, 250);
+        if (next.getTime() <= now.getTime()) next.setDate(next.getDate() + 1);
+        return Math.max(1000, next.getTime() - now.getTime());
+      }
 
       /* ---- storage (never written on load) ---- */
 
@@ -631,6 +713,8 @@
 
       /* ---- elements ---- */
 
+      var todayEl = document.getElementById('today');
+      var todayUnitEl = document.getElementById('todayUnit');
       var totalEl = document.getElementById('total');
       var unitEl = document.getElementById('totalUnit');
       var resetBtn = document.getElementById('resetBtn');
@@ -655,7 +739,10 @@
         counts[k] = parseCount(readRaw(k));
       });
 
-      var pending = null;      // { type: 'tap', key } | { type: 'reset', snapshot }
+      var currentDay = todayKey();
+      var todayCount = parseCount(readRaw(dayStorageKey(currentDay)));
+
+      var pending = null;      // { type: 'tap', key, day } | { type: 'reset', snapshot, day }
       var toastTimer = null;
 
       /* ---- render ---- */
@@ -677,6 +764,12 @@
         return KEYS.reduce(function (sum, k) { return sum + counts[k]; }, 0);
       }
 
+      function renderToday(animCls) {
+        todayEl.textContent = String(todayCount);
+        todayUnitEl.textContent = todayCount === 1 ? 'coin' : 'coins';
+        if (animCls) replay(todayEl, animCls);
+      }
+
       function renderTotal(animCls) {
         var total = totalNow();
         totalEl.textContent = String(total);
@@ -686,7 +779,28 @@
 
       function renderAll(animCls) {
         KEYS.forEach(function (k) { renderCount(k, animCls); });
+        renderToday(animCls);
         renderTotal(animCls);
+      }
+
+      /* ---- day rollover: only the Today display moves on; nothing is written or lost ---- */
+
+      function syncDayIfNeeded() {
+        var nowDay = todayKey();
+        if (nowDay === currentDay) return;
+        currentDay = nowDay;
+        todayCount = parseCount(readRaw(dayStorageKey(currentDay)));
+        renderToday('');
+      }
+
+      var resetTimer = null;
+
+      function scheduleNextReset() {
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          syncDayIfNeeded();
+          scheduleNextReset();
+        }, msUntilNextReset());
       }
 
       /* ---- toast ---- */
@@ -722,12 +836,16 @@
 
       function addCoin(key) {
         if (!Object.prototype.hasOwnProperty.call(counts, key)) return;
+        syncDayIfNeeded();
         disarmReset();
         counts[key] += 1;
         writeRaw(key, String(counts[key]));
+        todayCount += 1;
+        writeRaw(dayStorageKey(currentDay), String(todayCount));
         renderCount(key, 'pop');
+        renderToday('pop');
         renderTotal('pop');
-        pending = { type: 'tap', key: key };
+        pending = { type: 'tap', key: key, day: currentDay };
         showToast('+1 coin', true);
       }
 
@@ -754,6 +872,18 @@
             writeRaw(k, String(counts[k]));
             renderCount(k, 'pop-soft');
             renderTotal('pop-soft');
+            if (action.day === currentDay) {
+              if (todayCount > 0) {
+                todayCount -= 1;
+                writeRaw(dayStorageKey(currentDay), String(todayCount));
+                renderToday('pop-soft');
+              }
+            } else if (action.day) {
+              /* tapped just before the 5 AM rollover: take it back out of that day only */
+              var prevDayKey = dayStorageKey(action.day);
+              var prevDay = parseCount(readRaw(prevDayKey));
+              if (prevDay > 0) writeRaw(prevDayKey, String(prevDay - 1));
+            }
           }
         } else if (action.type === 'reset') {
           var snap = action.snapshot;
@@ -767,6 +897,16 @@
               counts[key] = parseCount(raw);
             }
           });
+          var snapDay = action.day || currentDay;
+          var snapDayKey = dayStorageKey(snapDay);
+          var snapDayRaw = snap[snapDayKey];
+          if (snapDayRaw === null || snapDayRaw === undefined) {
+            removeRaw(snapDayKey);
+            if (snapDay === currentDay) todayCount = 0;
+          } else {
+            writeRaw(snapDayKey, snapDayRaw);
+            if (snapDay === currentDay) todayCount = parseCount(snapDayRaw);
+          }
           renderAll('pop-soft');
         }
 
@@ -797,17 +937,22 @@
           return;
         }
         setResetArmed(false);
+        syncDayIfNeeded();
 
         var snapshot = {};
         KEYS.forEach(function (k) { snapshot[k] = readRaw(k); });
+        var dayKey = dayStorageKey(currentDay);
+        snapshot[dayKey] = readRaw(dayKey);
 
         KEYS.forEach(function (k) {
           counts[k] = 0;
           writeRaw(k, '0');
         });
+        todayCount = 0;
+        writeRaw(dayKey, '0');
         renderAll('pop-soft');
 
-        pending = { type: 'reset', snapshot: snapshot };
+        pending = { type: 'reset', snapshot: snapshot, day: currentDay };
         showToast('All coins reset', true);
       });
 
@@ -845,12 +990,15 @@
       if (shareBtn) {
         shareBtn.addEventListener('click', function () {
           disarmReset();
+          syncDayIfNeeded();
           var total = totalNow();
+          var today = todayCount;
           var parts = [];
           KEYS.forEach(function (k) {
             if (counts[k] > 0) parts.push(counts[k] + '× ' + (nameEls[k] ? nameEls[k].textContent : k));
           });
-          var text = 'Coin Counter — ' + total + (total === 1 ? ' coin' : ' coins') +
+          var text = 'Coin Counter — ' + total + (total === 1 ? ' coin' : ' coins') + ' total, ' +
+            today + (today === 1 ? ' coin' : ' coins') + ' today' +
             (parts.length ? ' (' + parts.join(', ') + ')' : '') +
             ' · Jan 2–8 · No deductions · No broken streaks';
           copyText(text).then(function () {
@@ -868,6 +1016,24 @@
           navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
         });
       }
+
+      /* ---- keep Today in step across the 5 AM rollover ---- */
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          syncDayIfNeeded();
+          scheduleNextReset();
+        }
+      });
+      window.addEventListener('pageshow', function () {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      window.addEventListener('focus', function () {
+        syncDayIfNeeded();
+        scheduleNextReset();
+      });
+      scheduleNextReset();
 
       /* ---- first paint (reads only; writes nothing) ---- */
 
