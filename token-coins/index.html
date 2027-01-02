@@ -751,36 +751,43 @@
     }
 
     .rules {
-      flex-basis: 100%;
-      margin-top: 4px;
-      background: transparent;
-      border-radius: 16px;
+      margin: 0 0 10px;
+      background: var(--card);
+      border-radius: 20px;
+      min-width: 0;
     }
 
     .rules > summary {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-height: 44px;
-      padding: 0 12px;
+      gap: 10px;
+      min-height: 50px;
+      padding: 8px 14px 8px 16px;
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--quiet);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
       user-select: none;
       -webkit-user-select: none;
     }
 
+    .rules-hint {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--quiet);
+    }
+
     .rules > summary .chev {
-      margin-left: 0;
-      width: 15px;
-      height: 15px;
+      margin-left: auto;
+      width: 18px;
+      height: 18px;
+      color: var(--quiet);
     }
 
     .rules-body {
-      padding: 2px 12px 10px;
-      font-size: 12.5px;
+      padding: 0 16px 14px;
+      font-size: 13px;
       line-height: 1.5;
       color: var(--quiet);
     }
@@ -790,7 +797,7 @@
       padding-left: 18px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .rules-note {
@@ -1994,6 +2001,25 @@
         <svg class="glyph" aria-hidden="true"><use href="#ic-gear"></use></svg>
       </button>
     </div>
+    <details class="rules" id="rules">
+      <summary>
+        <span class="rules-title">House rules</span>
+        <span class="rules-hint">7 principles</span>
+        <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
+      </summary>
+      <div class="rules-body">
+        <ul>
+          <li>Coins are never taken away.</li>
+          <li>A missed day never erases progress.</li>
+          <li>Coins have no monetary value.</li>
+          <li>No loot boxes, no random rewards.</li>
+          <li>Rest and meals don’t need to be earned.</li>
+          <li>Returning after a setback is an achievement.</li>
+          <li>Honesty matters more than the count.</li>
+        </ul>
+        <p class="rules-note">Inspired by recovery coin traditions · these are custom tokens, not official AA/NA awards, and not ADHD treatment.</p>
+      </div>
+    </details>
     <div class="layout">
       <div class="col col-left">
       <section class="hero" aria-label="Today and total coins earned">
@@ -2189,24 +2215,6 @@
         <span id="soundLabel">Sound on</span>
       </button>
       <button type="button" class="reset" id="resetBtn">Reset all</button>
-      <details class="rules" id="rules">
-        <summary>
-          <span>House rules</span>
-          <svg class="glyph chev" aria-hidden="true"><use href="#ic-chevron"></use></svg>
-        </summary>
-        <div class="rules-body">
-          <ul>
-            <li>Coins are never taken away.</li>
-            <li>A missed day never erases progress.</li>
-            <li>Coins have no monetary value.</li>
-            <li>No loot boxes, no random rewards.</li>
-            <li>Rest and meals don’t need to be earned.</li>
-            <li>Returning after a setback is an achievement.</li>
-            <li>Honesty matters more than the count.</li>
-          </ul>
-          <p class="rules-note">Inspired by recovery coin traditions · these are custom tokens, not official AA/NA awards, and not ADHD treatment.</p>
-        </div>
-      </details>
     </footer>
   </main>
 
@@ -2374,7 +2382,7 @@
       <div class="sync-head">
         <div>
           <h2 id="syncTitle">Private GitHub Sync</h2>
-          <p class="sync-lede">A one-tap backup of your counts and notes to your own private repo. Only you and Jelly can read it.</p>
+          <p class="sync-lede">A one-tap backup of your counts and notes to your own private repo. Only you and Brall can read it.</p>
         </div>
         <button type="button" class="sheet-x" id="syncClose" aria-label="Close sync settings">×</button>
       </div>
@@ -4290,7 +4298,7 @@
       syncState = !syncHasToken() ? 'idle' : (readRaw(SYNC_K_RESULT) === 'error' ? 'error' : 'ok');
       syncApplyVisual();
 
-      /* ---- Copy my total (standalone PWA: no Jelly chat, copies a summary instead) ---- */
+      /* ---- Copy my total (standalone PWA: no chat, copies a summary instead) ---- */
 
       var shareBtn = document.getElementById('shareBtn');
       if (shareBtn) {

@@ -13,7 +13,7 @@ Live: https://ddsshj.github.io/Core-morning/token-coins/
 - **Medallion Cabinet**: 9 cumulative-day medallions (1 · 7 · 14 · 30 · 60 · 90 · 180 · 270 · 365 days) — earned by cumulative days, never taken away by a missed day. Tap an earned medallion to flip it, write a short reflection (`coin_note_<id>`), **Share card** (PNG drawn on canvas, no network) or **Copy text**.
 - **Daily Meeting** (collapsible, optional): three 2-minute prompts saved per day (`coin_meeting_YYYY-MM-DD`) with an optional one-a-day “Collect recognition coin”.
 - **Reset all** opens an in-page confirmation: resetting counts keeps past days and earned medallions; a second explicit step can erase everything. Either way there is a 5-second Undo.
-- **Sound on/off** toggle in the footer; **House rules** footnote (coins never taken away, missed days never erase progress, no monetary value, no loot boxes, rest and meals are free, returning is an achievement, honesty > count).
+- **House rules** (collapsible card at the very top of the app, above the Today/Total hero; 7 principles: coins never taken away, missed days never erase progress, no monetary value, no loot boxes, rest and meals are free, returning is an achievement, honesty > count). **Sound on/off** toggle in the footer.
 - **Private GitHub Sync** (PWA only): the header `Sync` pill (dot: gray = not set up · green = synced · amber = syncing · red = error) pushes every `coin_*` key in one tap to the **private** repo `ddsshj/Coin-counter-sync` → `coin-counter-state.json`, so personal counts and Daily Meeting notes never go to this public repo. The gear button opens the Sync sheet: fine-grained token (stored only in this iPhone's `localStorage`), 3-step setup guide, `Save & Sync Now`, `Sync Now`, `Pull from Cloud` (in-page two-step confirm), `Forget token`. Payload: `{ schema_version: 1, app, updated_at, today_key, tz, data: { coin_* } }` — never `sync_*` keys or the token; UTF-8 safe Base64; 404 → create, 200 → update with `sha`, 409 → re-fetch `sha` and retry once.
 
 ## Storage keys
@@ -30,5 +30,5 @@ Live: https://ddsshj.github.io/Core-morning/token-coins/
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v7`, next `token-coins-v8`) and the `?v=` query on icons.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `token-coins-v8`, next `token-coins-v9`) and the `?v=` query on icons.
 This service worker only clears and looks up its own `token-coins-` cache. Cross-origin requests (including `api.github.com`) are never intercepted or cached; navigations are network-first so a new `index.html` lands on the next reload, offline falls back to the cached shell.

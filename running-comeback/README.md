@@ -7,7 +7,7 @@ Live: https://ddsshj.github.io/Core-morning/running-comeback/
 ## What it does
 - 6 Phase × 4 weeks × 3 runs = 72 rounds, goal date 2027-06-19.
 - Phase 1 (W1~4) RunDay walking order: 2회차 → 3회차 → 5회차 → 6회차/4회차.
-- Today's buttons: minimum / target / bonus, knee check, Plan B / Plan C, recent log.
+- Today's buttons: minimum / target / bonus, knee check, Plan B / Plan C, recent log. One-tap Plan B alternative **🐕 페퍼랑 산책했어요 (플랜 B)**: logs today's completion with method `페퍼산책` (advances Day, counts in the weekly number, Undo supported) and saves via the existing `rc_log_*` / `rc_done_date` keys.
 - "진행 상황 복사하기" copies the current Phase / Week / Day summary to the clipboard (standalone replacement for the Pickle chat link).
 - **Private GitHub Sync** (PWA only): the sticky header `Sync` pill (dot: gray = not set up · green = synced · amber = syncing · red = error) pushes every `rc_*` key in one tap to the **private** repo `ddsshj/Coin-counter-sync` → `running-comeback-state.json`, so personal progress and logs never go to this public repo. The gear button opens the Sync sheet: fine-grained token (stored only in this iPhone's `localStorage`), 3-step setup guide (the same `Coin Counter` token works for Coin Counter too), `Save & Sync Now`, `Sync Now`, `Pull from Cloud` (in-page two-step confirm), `Forget token`. Payload: `{ schema_version: 1, app, updated_at, today_key, tz, data: { rc_* } }` — never `sync_*` keys or the token; UTF-8 safe Base64; 404 → create, 200 → update with `sha`, 409 → re-fetch `sha` and retry once.
 
@@ -24,5 +24,5 @@ Live: https://ddsshj.github.io/Core-morning/running-comeback/
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 
 ## Re-deploy
-If the page changes, bump `CACHE_NAME` in `sw.js` (currently `running-comeback-v4`, next `running-comeback-v5`) and the `?v=` query on icons.
+If the page changes, bump `CACHE_NAME` in `sw.js` (currently `running-comeback-v5`, next `running-comeback-v6`) and the `?v=` query on icons.
 This service worker only clears and looks up its own `running-comeback-` cache. Cross-origin requests (including `api.github.com`) are never intercepted or cached; navigations are network-first so a new `index.html` lands on the next reload, offline falls back to the cached shell.

@@ -958,6 +958,22 @@
       color: var(--done-text);
     }
 
+    .aux[data-state="done"] {
+      background: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .aux[data-state="done"] .cue {
+      color: var(--done-text);
+    }
+
+    .aux[data-state="done"] .status {
+      background: var(--solid-done);
+      border-color: var(--solid-done);
+      color: var(--on-solid-done);
+      animation: pop 180ms ease-out;
+    }
+
     .fold {
       border-radius: 24px;
       background: var(--card);
@@ -2102,6 +2118,14 @@
           </div>
         </section>
 
+        <button type="button" class="aux" id="btnPepperWalk" data-state="todo" aria-pressed="false">
+          <span class="copy">
+            <span class="label">🐕 페퍼랑 산책했어요 (플랜 B)</span>
+            <span class="cue" id="pepperCue">조깅은 못 했지만 페퍼 산책으로 몸을 움직였어요!</span>
+          </span>
+          <span class="status" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+        </button>
+
         <section class="fold" id="planC" aria-label="플랜 C 최소 미션">
           <button type="button" class="aux fold-head" id="planCToggle" aria-expanded="false" aria-controls="planCPanel" data-open="false">
             <span class="copy">
@@ -2167,7 +2191,7 @@
       <div class="sync-head">
         <div>
           <h2 id="syncTitle">Private GitHub Sync</h2>
-          <p class="sync-lede">A one-tap backup of your Running Recovery progress to your own private repo. Only you and Jelly can read it.</p>
+          <p class="sync-lede">A one-tap backup of your Running Recovery progress to your own private repo. Only you and Brall can read it.</p>
         </div>
         <button type="button" class="sync-x" id="syncClose" aria-label="Close sync settings">×</button>
       </div>
@@ -2392,6 +2416,8 @@
       var undoText = $("undoText");
       var btnHalf = $("btnHalf");
       var halfCue = $("halfCue");
+      var btnPepperWalk = $("btnPepperWalk");
+      var pepperCue = $("pepperCue");
       var planBToggle = $("planBToggle");
       var planBPanel = $("planBPanel");
       var planBDone = $("planBDone");
@@ -2769,6 +2795,19 @@
           planBDone.setAttribute("aria-disabled", "false");
         }
 
+        /* 페퍼 산책 (플랜 B 대안) */
+        var pepperToday = findTodayEntry("페퍼산책", true) !== -1;
+        btnPepperWalk.setAttribute("data-state", pepperToday ? "done" : "todo");
+        btnPepperWalk.setAttribute("aria-pressed", pepperToday ? "true" : "false");
+        btnPepperWalk.setAttribute("data-locked", locked ? "true" : "false");
+        if (pepperToday) {
+          pepperCue.textContent = "오늘 페퍼 산책으로 완료 ✓ · 6개월 누적 " + state.total + " / " + GRAND_TOTAL + "회";
+        } else if (locked) {
+          pepperCue.textContent = "오늘은 이미 완료했어요 ✓ 내일 또 움직여요";
+        } else {
+          pepperCue.textContent = "조깅은 못 했지만 페퍼 산책으로 몸을 움직였어요!";
+        }
+
         /* plan C */
         show(planCPanel, openPanels.c);
         planCToggle.setAttribute("aria-expanded", openPanels.c ? "true" : "false");
@@ -3052,7 +3091,7 @@
             showToast("🎉 Phase " + prevStep + " 클리어! 이제 Phase " + nx.step + " " + PHASES[nx.step - 1].name, true);
           } else {
             bannerMsg = null;
-            var doneTag = method === "플랜B" ? "플랜 B 완료!" : (method === "플랜C" ? "플랜 C 인정!" : "Phase " + prevStep + " · Day " + prevDay + " 완료!");
+            var doneTag = method === "플랜B" ? "플랜 B 완료!" : (method === "플랜C" ? "플랜 C 인정!" : (method === "페퍼산책" ? "페퍼 산책 완료 (플랜 B)!" : "Phase " + prevStep + " · Day " + prevDay + " 완료!"));
             showToast("🎉 " + doneTag + " → " + nextLabelFrom(prevStep, prevDay), true);
           }
         }
@@ -3169,6 +3208,12 @@
         syncDay();
         if (isLocked()) { showToast("오늘은 이미 완료했어요!"); return; }
         completeToday("플랜B");
+      }
+
+      function completePepperWalk() {
+        syncDay();
+        if (isLocked()) { showToast("오늘은 이미 완료했어요!"); return; }
+        completeToday("페퍼산책");
       }
 
       function recognizePlanC() {
@@ -3794,6 +3839,7 @@
       btnHalf.addEventListener("click", toggleHalf);
       planBToggle.addEventListener("click", togglePlanB);
       planBDone.addEventListener("click", completePlanB);
+      btnPepperWalk.addEventListener("click", completePepperWalk);
       planCToggle.addEventListener("click", togglePlanC);
       set1.addEventListener("click", function () { toggleSet(1); });
       set2.addEventListener("click", function () { toggleSet(2); });
@@ -3829,7 +3875,7 @@
         scheduleRollover();
       });
 
-      /* ---------- copy progress (standalone PWA: no Jelly chat, copies a summary instead) ---------- */
+      /* ---------- copy progress (standalone PWA: no chat, copies a summary instead) ---------- */
 
       function legacyCopy(text) {
         return new Promise(function (resolve, reject) {
